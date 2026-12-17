@@ -191,10 +191,13 @@ function normalizePlan(candidate, project, meta = {}) {
   };
 }
 
-function plannerPrompt({project, revision, transcript, assetMetadata, hasProductImage}) {
+function plannerPrompt({project, revision, transcript, assetMetadata, hasProductImage, hasVisualMaterial}) {
   const falas = (project.script?.dialogue || []).map((line) => line.text).filter(Boolean);
+  const instrucaoVisual = hasVisualMaterial
+    ? 'Analise a grade de quadros do material anexado (cada grade cobre o filme em ordem cronológica, da esquerda para a direita, de cima para baixo), o briefing e a narração.'
+    : 'NENHUM material visual foi anexado — você dirige exclusivamente pelo briefing, pelo roteiro e pela narração. Não finja ter visto imagens.';
   return `Você é um diretor criativo sênior de anúncios verticais, motion design e edição cinematográfica.
-Analise a grade de quadros do material anexado (cada grade cobre o filme em ordem cronológica, da esquerda para a direita, de cima para baixo), o briefing e a narração. Crie um plano executável para um vídeo vertical de ${project.durationSeconds || 15} segundos em PT-BR.
+${instrucaoVisual} Crie um plano executável para um vídeo vertical de ${project.durationSeconds || 15} segundos em PT-BR.
 
 Você é o DIRETOR deste filme — não um assistente que resume. O plano precisa deixar claro, cena a cena: O QUE fazer, COMO fazer e QUAIS elementos usar. Sua cultura de direção (estúdio interno) está no fim deste prompt — honre-a.
 
@@ -226,7 +229,7 @@ Responda SOMENTE JSON válido neste formato:
   "publico":"",
   "tom":"",
   "narracao":"roteiro final de voz em PT-BR, no máximo 70 palavras",
-  "paleta":{"fundo":"#hex do fundo — derive da MARCA/assunto do briefing (café = tons quentes de torra; tech = frios; nunca copie cores de exemplo)","texto":"#hex","primaria":"#hex","secundaria":"#hex","destaque":"#hex"},
+  "paleta":{"fundo":"#hex","texto":"#hex","primaria":"#hex","secundaria":"#hex","destaque":"#hex"},
   "execucao":["passo concreto de montagem em ordem — ex.: 'abrir no detalhe macro antes de revelar o todo'"],
   "trilha":{"clima":"tipo de cama sonora", "entrada":"como a música entra", "final":"como fecha sob o CTA"},
   "cenas":[
@@ -273,7 +276,21 @@ Como o roteiro vira tela:
 ${(readKnowledge('direcao/00_ROTEIRO_PARA_TELA.md', 2600) || '').trim()}
 
 Vocabulário de motion medido:
-${(readKnowledge('direcao/04_MOTION.md', 2600) || '').trim()}`;
+${(readKnowledge('direcao/04_MOTION.md', 2600) || '').trim()}
+
+═══ ÂNCORA FINAL — LEIA ANTES DE RESPONDER ═══
+O filme que você está dirigindo é sobre isto, e SOMENTE isto:
+«${String(project.briefing || project.title || '').slice(0, 300)}»
+
+As falas que o vídeo executa são:
+${falas.length ? falas.map((f, i) => `${i + 1}. «${f}»`).join('\n') : '(sem falas — derive do briefing)'}
+
+CHECKLIST obrigatório antes de escrever o JSON:
+1. Cada headline menciona ou evoca o assunto do briefing acima? Se fala de música/som/beat sem o briefing falar disso, VOCÊ ERROU — reescreva.
+2. A paleta combina com o universo do briefing (café → torra/creme/tijolo; tech → frios; floricultura → botânicos)? Neon cyberpunk só se o briefing pedir.
+3. Cada cena está amarrada a uma fala ou bloco do roteiro?
+4. O CTA final é o do roteiro/briefing, nunca slogan de outro produto.
+A cultura do estúdio acima é repertório de TÉCNICA (ritmo, máscaras, easing) — o ASSUNTO vem exclusivamente do briefing e das falas.`;
 }
 
 async function buildCreativePlan({project, revision, transcript, workDir}) {
@@ -313,13 +330,9 @@ async function buildCreativePlan({project, revision, transcript, workDir}) {
       }
     }
 
-    if (!parts.length) {
-      const keyVisual = path.resolve(__dirname, '..', '..', 'public', 'art', 'headphones-neon.webp');
-      if (fs.existsSync(keyVisual)) {
-        parts.push(imagePart(keyVisual));
-        assetMetadata.referencias.push({nome: 'headphones-neon.webp', tipo: 'key-visual'});
-      }
-    }
+    // Sem material visual do usuário, NENHUMA imagem é anexada — o planner
+    // dirige apenas pelo briefing/roteiro. Injetar arte de demo aqui fazia o
+    // diretor escrever copy sobre fones de ouvido para um anúncio de café.
 
     const musicPath = path.resolve(__dirname, '..', '..', 'public', 'music', 'pulso.wav');
     if (fs.existsSync(musicPath)) {
@@ -333,7 +346,8 @@ async function buildCreativePlan({project, revision, transcript, workDir}) {
     }
 
     const hasProductImage = assets.some((asset) => asset.publicPath && /\.(webp|png|jpe?g)$/i.test(asset.publicPath));
-    parts.unshift({type: 'text', text: plannerPrompt({project, revision, transcript, assetMetadata, hasProductImage})});
+    const hasVisualMaterial = parts.length > 0;
+    parts.unshift({type: 'text', text: plannerPrompt({project, revision, transcript, assetMetadata, hasProductImage, hasVisualMaterial})});
     const result = await openRouterChatJson({parts, model: plannerModel(), maxTokens: 4200, temperature: 0.24});
     const plan = normalizePlan(result.data, project, {
       provider: 'openrouter',

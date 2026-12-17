@@ -31,7 +31,7 @@ function fallbackScript(project) {
       {sceneId: `cena-${sceneCount}`, speakerId: 'narrador', text: 'Agora transforme essa ideia em movimento.', delivery: 'conclusivo, sem pressa'}
     ],
     scenes,
-    cta: 'Transforme sua ideia em movimento.',
+    cta: `Conheça ${subject.split(/[,.]/)[0].slice(0, 60)} de perto.`,
     estimatedWords: wordsForDuration(seconds),
     provider: 'fallback-local',
     warnings: ['Roteiro-base criado sem provedor de IA; revise fatos, nomes e promessas antes de gerar a voz.']
