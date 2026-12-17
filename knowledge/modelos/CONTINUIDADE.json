@@ -1,0 +1,49 @@
+{
+  "personagem": {
+    "id": "",
+    "desejo": "",
+    "receio": "",
+    "verbo_recorrente": "",
+    "silhueta": "",
+    "proporcoes": "",
+    "escala": "",
+    "rosto": "",
+    "expressao_neutra": "",
+    "silhueta_perfil": "",
+    "roupa": "",
+    "assimetria_e_lado": "",
+    "objeto_pessoal": "",
+    "voz_autorizada": "",
+    "paleta": [],
+    "poses": [],
+    "restricoes": [],
+    "guias_aprovados": []
+  },
+  "cenario": {
+    "id": "",
+    "hora": "",
+    "mapa": "",
+    "eixo": "",
+    "luz": "",
+    "reflexos": "",
+    "horizonte": "",
+    "texturas": [],
+    "objetos": [],
+    "ambiente_sonoro": "",
+    "primeiro_plano": "",
+    "fundo": "",
+    "entradas_e_saidas": ""
+  },
+  "por_plano": [
+    {
+      "id": "",
+      "mao": "",
+      "olhar": "",
+      "apoio": "",
+      "continuidade_entrada": "",
+      "mudanca_permitida": "",
+      "continuidade_saida": "",
+      "teste": ""
+    }
+  ]
+}

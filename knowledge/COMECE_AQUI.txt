@@ -1,0 +1,63 @@
+ESTÚDIO DE MOTION   /   1.0   /   PT-BR
+Direção, roteiro, produção e montagem a partir de um pedido curto.
+
+PARA USAR AGORA
+
+Anexe o ZIP e escreva a frase abaixo. Troque só o pedido do exemplo.
+
+Use este ZIP como meu guia de direção. Leia 01_PROMPT_MESTRE.txt, escolha os módulos úteis e execute meu pedido. Quero um vídeo comercial para uma floricultura de bairro.
+
+Pronto. A partir daí fale normalmente. Se puder abrir este pacote, a IA deve assumir a direção, preencher a matriz e escolher os recursos sem pedir que você estude as pastas. Uma conversa que recebe o kit sem pedido deve apenas confirmar o que conseguiu ler e dar um exemplo de frase. Não produza o exemplo de floricultura por engano.
+
+SE A IA NÃO ABRE ZIP
+
+Extraia e anexe apenas 01_PROMPT_MESTRE.txt ou cole o conteúdo no chat. Ele funciona sozinho. Para ter o material expandido em um arquivo de texto, use PROMPT_COMPLETO.txt em vez do mestre, se couber na conversa. Se houver campo de instruções curto, use ATIVAR.txt e anexe o mestre como conhecimento.
+
+PARA TESTAR ESTILOS OU MONTAR UM PEDIDO
+
+Depois de extrair, abra ESTUDIO.html em um navegador. Ele funciona localmente. Escreva uma frase, experimente movimentos, escolha exemplos se quiser e copie o pedido com o prompt já incluído. A página não envia dados, não acessa os links, não chama uma IA e não renderiza o filme. Você também pode ignorá-la e conversar direto com a IA.
+
+PARA ALIMENTAR A DIREÇÃO
+
+• “Use o roteiro que acabamos de escrever. Mande a direção de cada fala e faça o vídeo só com letras e formas, sem imagens.”
+• “Aqui estão meu vídeo, microfone e tela. Faça um tutorial completo para YouTube e um Reel de até 40 segundos com a demonstração mais clara.”
+• “Edite meu vlog de hoje. Quero que mantenha o som da rua e o meu jeito de falar.”
+• “Crie uma história com personagem e cenário feitos em código, sem narração.”
+• “Guarda só a câmera e o ritmo deste vídeo. Prefiro uma voz menos publicitária.”
+• “Use a luz da primeira referência e a transição da segunda. Não use o humor delas.”
+• “É a mesma marca. Agora quero três Stories, falando com quem está vendo.”
+• “Mantenha a personagem, o avental e a voz. Troque o cenário por uma feira à noite.”
+• “Prepare o pacote de áudio para o Devin. Vou devolver o ZIP para você editar.”
+• “Segue o áudio. Continue a montagem pela voz e entregue a versão com legenda.”
+• “Feche este projeto e me dê a memória atualizada para levar a outro chat.”
+
+ENTRE CONVERSAS
+
+Leve o kit e o ESTADO_ATUAL.json mais recente. Se preferir um arquivo só, peça à IA que gere um novo ZIP com o estado atualizado na raiz. Para continuar uma montagem, reanexe também as mídias necessárias. A memória guarda decisões e referências, não recupera arquivos ausentes. Em uma marca nova, diga “novo cliente”. Para não levar nenhuma preferência anterior, diga “comece limpo”.
+
+LIMITES REAIS
+
+O pacote orienta a IA. A disponibilidade de leitura de vídeo, navegação, imagem, voz e render depende da conversa. Um link bloqueado pode exigir o vídeo original. Se a conversa só trabalhar com texto, ela ainda deve entregar uma produção executável com roteiro, planos, prompts e instruções de edição. Nenhuma chave, assinatura, instalação ou publicação faz parte da ativação.
+
+MAPA PARA A IA
+
+01_PROMPT_MESTRE.txt   direção e comportamento autônomo
+direcao/00_ROTEIRO_PARA_TELA.md   direção obrigatória por fala ou ação, inclusive motion puro
+direcao/01_REFERENCIAS.md   ingestão, análise e evolução
+direcao/02_MATRIZ_ROTEIRO.md   escolhas, ganchos, voz e provas
+direcao/03_ARTE_CAMERA.md   filmagem, elenco, direção de arte e cenários
+direcao/04_MOTION.md   animação, composição, tipografia e acabamento
+direcao/05_SOM.md   direção sonora, produção de áudio e sincronismo
+direcao/06_PRODUCAO.md   ferramentas, caminhos de execução e revisão
+direcao/07_BRUTOS_VLOG.md   webcam, microfone, captura de tela, vlog e longos
+direcao/08_PERSONAGEM_CODIGO.md   animação programática e continuidade
+codigo/   dois filmes originais por código, projetos editáveis e fonte
+biblioteca/TECNICAS.md   repertório selecionável e combinações
+biblioteca/ORIGENS.md   evidências e adaptações das três referências
+biblioteca/QUADROS.csv   consulta pontual de 3.513 medições
+modelos/   memória, matriz, fichas e comandos especializados
+exemplos/   casos preenchidos em estilos e objetivos diferentes
+ferramentas/   utilidades locais opcionais e testes para a IA
+MANIFESTO.json   versão, mapa de arquivos e integridade
+
+O guia completo é uma conveniência de leitura. Se você já leu o mestre, consulte só o módulo necessário. Não processe o texto duplicado nem o CSV inteiro a cada trabalho.

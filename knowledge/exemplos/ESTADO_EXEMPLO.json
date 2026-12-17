@@ -1,0 +1,94 @@
+{
+  "formato": "estudio-motion/1",
+  "versao": 2,
+  "escopo_ativo": {
+    "cliente": "Linha de Dentro • fictício",
+    "serie": "Na bancada",
+    "projeto": "CADERNO-R01"
+  },
+  "fase": "aguardando mídias",
+  "preferencias_globais": [],
+  "regras_cliente": [],
+  "regras_serie": [
+    {
+      "regra": "Mostrar os materiais por contato.",
+      "estado": "aprovado",
+      "evidencia": "Resposta fictícia no exemplo da série."
+    }
+  ],
+  "referencias": [
+    {
+      "ref": "B",
+      "quadro_in": 165,
+      "quadro_out_exclusivo": 215,
+      "uso": "Material e escala, só a relação de textura e descoberta."
+    },
+    {
+      "ref": "A",
+      "quadro_in": 352,
+      "quadro_out_exclusivo": 428,
+      "uso": "Um detalhe por vez."
+    }
+  ],
+  "personagens": [],
+  "cenarios": [],
+  "decisoes": [
+    {
+      "id": "D01",
+      "escopo": "Na bancada",
+      "escolha": "Começar pela matéria",
+      "estado": "aprovado"
+    },
+    {
+      "id": "D02",
+      "escopo": "CADERNO-R01",
+      "escolha": "Sons de interface",
+      "estado": "rejeitado",
+      "motivo": "Preservar o ateliê."
+    }
+  ],
+  "evitar_repetir": [
+    "Abrir outra vez pela mesma capa azul no próximo episódio."
+  ],
+  "ativos_necessarios": [
+    {
+      "id": "capa",
+      "estado": "a captar ou produzir"
+    },
+    {
+      "id": "mesa",
+      "estado": "a captar ou produzir"
+    },
+    {
+      "id": "macro",
+      "estado": "a captar ou produzir"
+    },
+    {
+      "id": "convite",
+      "estado": "a captar ou produzir"
+    },
+    {
+      "id": "voz",
+      "estado": "a captar ou produzir"
+    },
+    {
+      "id": "música",
+      "estado": "a captar ou produzir"
+    },
+    {
+      "id": "efeitos",
+      "estado": "a captar ou produzir"
+    }
+  ],
+  "arquivos_conferidos": [],
+  "pendencias": [
+    "Confirmar opções e atendimento",
+    "Receber tomadas e voz antes de fechar os tempos."
+  ],
+  "ultimo_pedido": "Neste exemplo, aguardar o áudio antes de fechar tempos.",
+  "proxima_acao": "Ao receber a voz, alinhar B01 a B04. Não inventar medições.",
+  "historico": [
+    "Caso fictício de continuidade.",
+    "A preferência da série não vale para outro cliente."
+  ]
+}

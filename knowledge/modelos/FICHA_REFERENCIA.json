@@ -1,0 +1,47 @@
+{
+  "id": "",
+  "origem": "",
+  "localizador_sem_credencial": "",
+  "uso_permitido": "estudo",
+  "escopo": {
+    "cliente": null,
+    "serie": null,
+    "projeto": null
+  },
+  "usar_somente": [],
+  "ignorar": [],
+  "acesso": {
+    "video": false,
+    "audio": false,
+    "texto": false,
+    "limite": ""
+  },
+  "cobertura": {
+    "base_de_tempo": null,
+    "origem_do_tempo": "",
+    "total_quadros": null,
+    "quadros_medidos": null,
+    "intervalos_vistos": [],
+    "audio_ouvido": [],
+    "lacunas": []
+  },
+  "achados": [
+    {
+      "inicio": null,
+      "fim_exclusivo": null,
+      "regiao": "",
+      "observacao": "",
+      "hipotese": "",
+      "confianca": "",
+      "funcao": "",
+      "mecanismo": "",
+      "parametros_e_unidade": "",
+      "adaptacao_original": "",
+      "risco": "",
+      "teste": "",
+      "estado": "proposto"
+    }
+  ],
+  "aprovacao_explicita": null,
+  "substitui": null
+}

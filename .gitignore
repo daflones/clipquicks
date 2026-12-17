@@ -1,0 +1,14 @@
+node_modules/
+.env
+.env.*
+!.env.example
+data/
+jobs/
+exports/
+public/generated/
+public/imported/
+.remotion-bundle/
+tmp/
+__pycache__/
+*.pyc
+*.log

@@ -1,0 +1,24 @@
+{
+  "formato": "estudio-motion/1",
+  "versao": 0,
+  "escopo_ativo": {
+    "cliente": null,
+    "serie": null,
+    "projeto": null
+  },
+  "fase": "inicial",
+  "preferencias_globais": [],
+  "regras_cliente": [],
+  "regras_serie": [],
+  "referencias": [],
+  "personagens": [],
+  "cenarios": [],
+  "decisoes": [],
+  "evitar_repetir": [],
+  "ativos_necessarios": [],
+  "arquivos_conferidos": [],
+  "pendencias": [],
+  "ultimo_pedido": "",
+  "proxima_acao": "Interpretar pedido real. Se há apenas o kit, aguardar a primeira demanda.",
+  "historico": []
+}

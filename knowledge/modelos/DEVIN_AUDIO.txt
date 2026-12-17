@@ -1,0 +1,61 @@
+ORDEM DE PRODUÇÃO SONORA   /   PREENCHER ANTES DE ENVIAR
+Ao dirigir a conversa, gere uma cópia deste texto com todos os campos entre {{ }} preenchidos. Apague as linhas incompatíveis com a peça, notas de preenchimento e esta introdução. Inclua o roteiro, plano de deixas e prompts exatos mesmo se o executor receber só a mensagem. Use instruções coerentes com os materiais que ele realmente terá. Para fala gravada, identifique a tomada, preserve a interpretação e não sintetize outra. Para um filme sem fala, retire a exigência de voz e alinhe por gesto. Para uma execução pronta consulte exemplos/06_DEVIN_PRONTO.txt.
+
+PEDIDO AO EXECUTOR
+
+Produza o áudio de {{nome, versão, idioma, canal e objetivo}}. A imagem será montada sobre o relógio que você devolver. Entregue um pacote de produção sonora. Não publique, não compre créditos, não faça commit, não altere outros clientes. Use a integração autorizada do ElevenLabs ou a alternativa aprovada no briefing, apenas no orçamento permitido. Verifique acesso, modelo, voz, idioma, formato, custo e parâmetros suportados antes de consumir recursos. Não mostre chaves, tokens ou cabeçalhos. Se faltar uma permissão ou recurso, faça as etapas independentes e indique a parte pendente. Não imite pessoa real sem consentimento. Registre a origem das faixas.
+
+01  INTENÇÃO
+{{Situação, interlocutor, mudança emocional, evidência visual e gesto terminal. Liste afirmações e intenções proibidas.}}
+Janela de imagem {{livre ou fixa, tempo alvo, taxa racional, amostras por segundo, folga e prioridade de montagem}}.
+Materiais disponíveis {{nomes reais, finalidade e restrições}}.
+Autorizações e limite de geração {{condições autorizadas, não inventar permissões}}.
+
+02  FALA EXATA
+Somente o conteúdo entre os delimitadores entra na locução. Não leia títulos, rubricas, instruções, textos de imagem ou nomes dos arquivos. Não improvise promessas. Não altere nomes próprios. Se o texto não couber sem perda de naturalidade, retorne a medição e uma sugestão de redução separada. Não mude silenciosamente um texto aprovado.
+
+<<<INICIO_FALA>>>
+{{locução final com pontuação e quebras por intenção}}
+<<<FIM_FALA>>>
+
+03  INTERPRETAÇÃO
+{{Locutor autorizado, referência permitida ou perfil original. Distância, timbre, interlocutor, região quando pertinente, foco, velocidade e final.}}
+{{Direção por bloco, palavra de apoio, pausa prevista, subtexto, energia, conexão entre frases.}}
+{{Pronúncias e números, sempre fora do texto de síntese.}}
+Produza uma tomada coesa sempre que possível. Preserve a fonte e faça uma nova tentativa apenas para corrigir problema identificado, se autorizada. Se dividir a fala, confira consistência de voz e preserve a intenção no encontro. Não comprima tempo para caber sem escutar.
+
+04  MAPA DE DEIXAS
+Separe palavra de referência, instante medido e efeito. Os tempos estimados acionam o planejamento, nunca substituem a medição. Use índices de palavra desde zero, tokens separados por espaço, pontuação preservada. Para repetições indique o índice e a ocorrência. Para evento não verbal use referência de ação e instante ou regra de posicionamento.
+{{Uma linha por deixa com ID | índice ou evento | palavra | ação visível | som opcional | restrição. Inclua início, prova, virada, CTA se houver e cauda.}}
+
+05  COMPOSIÇÃO ORIGINAL E AMBIENTE
+{{Prompt final da música com pulso quando couber, harmonia, instrumentação, densidade, espaço, textura, o que evitar e por quê. Ou instrução de ausência de trilha.}}
+{{Plano por seção ligado às deixas, entrada, redução, pausas, final e transição.}}
+Não copie melodia nem gravação de outra obra. Preserve direitos de uso. Se o andamento mudar, registre pulsos e eventos realmente observados, com confiança. Não invente BPM a partir do roteiro. Em cena de fala direta, preserve som ambiente e intenção da performance.
+
+06  EFEITOS
+{{Para cada novo efeito, escreva prompt individual de matéria, distância, ação, duração de ensaio, preparação, ataque, corpo, cauda, ausência de música e fala. Defina prioridade e em que condição omitir.}}
+Use a amostra do contato interno, não o começo arbitrário do arquivo. Posicione início = amostra-alvo menos deslocamento do contato. Verifique o ouvido e o gesto visual. Evite duplicar acentos da trilha. Não fabrique notificações ou respostas de clientes.
+{{Indique as janelas livres de efeitos e explique o tratamento da assinatura. Se não existir, omita-a.}}
+
+07  SINCRONISMO E MIXAGEM
+Use o idioma e o roteiro aprovados. Alinhe a tomada final por palavra. Reconcilie com uma transcrição separada quando possível. Preserve alinhamento original e correções documentadas. Em taxa de vídeo p/q e taxa de áudio R, a amostra da fronteira k é arredondar(k × R × q ÷ p). Para cobrir uma palavra, use piso(início × p ÷ q) e teto(fim × p ÷ q) exclusivo. Para unir planos, uma mesma fronteira atende aos dois. Comece no zero. Registre qualquer silêncio inicial. Não arredonde os segundos cedo.
+{{Regra de duração, janela de fechamento, assinatura se houver e tempo final disponível.}}
+Prefira WAV PCM 48 kHz e 24 bits para montagem. Preserve a voz mono quando for mono. Deixe os arquivos originais no formato recebido. Exporte pistas alinhadas à mesma origem e ao mesmo número de amostras, inclusive as regiões de silêncio. Documente ganhos e pós-processamento. A soma de pistas de montagem em ganho unitário deve reconstruir o pré-master. Nunca misture o master com as próprias pistas.
+{{Alvo de loudness, limite de pico verdadeiro e especificação de entrega. Diferencie meta de valor medido.}}
+Confira a voz na soma mono, ruído e caudas. Se não puder escutar, informe testes objetivos realizados e a limitação. Preserve inteligibilidade, pausas e última palavra.
+
+08  ENTREGA
+Compacte em {{identificador}}_Audio.zip, sem segredos. Caminhos relativos à pasta do projeto. Inclua somente o que existe e declare ausências. Não invente stems por separação artificial.
+
+• script_final.txt, voice_settings.json, narration_original.*, narration_master.wav e narration_timeline.wav quando houver voz.
+• music_original.*, music_settings.json, music_cues.json, music_stems/instrumental_bed.wav e music_stems/signature.wav se houver assinatura.
+• sound_effects/ com efeitos separados, sfx_timeline.wav e sfx.json com ID, origem, arquivo, posição na linha do tempo, ataque interno, sincronismo, ganho, fades e uso real.
+• preview_mix.wav, preview_mix_sfx.wav e uma cópia leve para escuta se possível. Se faltar alguma faixa, rotule a prévia como parcial.
+• alignment_raw.json se disponível e alignment_words.json como lista em ordem com text, start, end, frame_in, frame_out_exclusive. Sem fala use lista vazia.
+• timeline.json com fps (número inteiro ou razão como "30000/1001"), sample_rate, film_frames, film_samples, film_seconds, first_word, last_word, pauses e signature_start_sample se existir.
+• scene_cues.json como lista com id único, script_word_index ou null, anchor, time, frame, sample, type, source e effect_id opcional. Use word_start para início da palavra e action para evento de imagem. Preserve as deixas de imagem sem efeito.
+• subtitles.srt e subtitles.vtt por unidades de sentido quando houver fala. Garanta a integridade das palavras e da marca.
+• audio_manifest.json como lista de path, sha256, formato, canais, duração e origem. README.md e quality_report.md com parâmetros, limites, testes, crédito observado ou indisponível e qualquer lacuna.
+
+Abra o ZIP e confira CRC, caminhos, JSONs, cobertura das palavras, existência de mídias, duração, som de marca único quando previsto e decodificação. Devolva link real, duração medida, número de quadros, tempos das deixas decisivas e pendências. Não declare execução sem evidência.
