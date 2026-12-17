@@ -1,0 +1,216 @@
+{
+  "formato": "estudio-motion/1",
+  "id": "CADERNO-R01",
+  "cliente": "Linha de Dentro • fictício",
+  "serie": null,
+  "versao": 1,
+  "fase": "direção proposta",
+  "pedido": "Faça um comercial para meu ateliê de cadernos personalizados.",
+  "idioma": "pt-BR",
+  "publico_situacao": "Quem quer escolher um caderno pessoal e ainda não pensou na textura.",
+  "objetivo": "Despertar vontade de visitar a bancada e tocar as duas opções.",
+  "acao_final": "Vem montar o seu caderno.",
+  "fatos": [
+    "Exemplo de ateliê de cadernos personalizados."
+  ],
+  "hipoteses": [
+    "Existem duas opções de papel.",
+    "A marca atende no local."
+  ],
+  "pendencias": [
+    "Confirmar opções e atendimento",
+    "Receber tomadas e voz antes de fechar os tempos."
+  ],
+  "nao_afirmar": [
+    "Preço",
+    "Prazo",
+    "Disponibilidade imediata"
+  ],
+  "destino": {
+    "canal": "Vídeo vertical",
+    "largura": 1080,
+    "altura": 1920,
+    "fps": 30,
+    "hz": 48000,
+    "quadros": 390,
+    "tempo": "estimado",
+    "duracao_livre": true
+  },
+  "conceito": {
+    "ideia": "O que fica dentro também se escolhe.",
+    "gancho": "A capa ocupa todo o quadro antes de se abrir.",
+    "protagonista": "A mão de quem escolhe.",
+    "tensao": "O que existe além da capa?",
+    "prova": "Dedo deslizando em duas superfícies.",
+    "virada": "A escolha chega ao papel.",
+    "motivo_visual": "Borda da capa e fibra.",
+    "ultimo_quadro": "Uma segunda mão recebe o caderno."
+  },
+  "referencias_por_funcao": [
+    {
+      "ref": "B",
+      "quadro_in": 165,
+      "quadro_out_exclusivo": 215,
+      "uso": "Material e escala, só a relação de textura e descoberta."
+    },
+    {
+      "ref": "A",
+      "quadro_in": 352,
+      "quadro_out_exclusivo": 428,
+      "uso": "Um detalhe por vez."
+    }
+  ],
+  "arte": {
+    "materiais": [
+      "linho",
+      "celulose",
+      "madeira"
+    ],
+    "paleta_por_funcao": {
+      "abertura": "#233F6A",
+      "descoberta": "#F4EDDC",
+      "costura": "#C1563F"
+    },
+    "tipografia": [
+      "Serifa de contraste no título",
+      "Sem serifa compacta nas opções"
+    ],
+    "composicao": "Mão entra pelo lado livre. Mantenha as duas folhas na mesma escala.",
+    "luz": "Lateral rasante e rebatedor fraco.",
+    "movimento": "Cobertura da capa, espera no toque, corte para cima.",
+    "nao_usar": [
+      "Cores de outro cliente",
+      "Brilho sintético"
+    ]
+  },
+  "personagens": [
+    {
+      "id": "P1",
+      "acao": "Abre e compara."
+    },
+    {
+      "id": "P2",
+      "acao": "Recebe o caderno."
+    }
+  ],
+  "cenarios": [
+    {
+      "id": "S1",
+      "onde": "Bancada da encadernadora com luz de janela."
+    }
+  ],
+  "voz": {
+    "origem": "Voz pt-BR autorizada, a produzir.",
+    "interlocutor": "Cliente na bancada",
+    "intencao": "Compartilhar uma descoberta e convidar.",
+    "pronuncias": [
+      "Linha de Dentro só na tela."
+    ],
+    "texto_literal": "Tem gente que escolhe um livro pela capa.\nAqui, você escolhe até o papel.\nLiso ou com textura?\nVem montar o seu caderno."
+  },
+  "som": {
+    "relogio": "Voz final a receber",
+    "musica": "Nylon abafado e feltro.",
+    "ambiente": "Sala pequena.",
+    "efeitos": [
+      "F01 capa",
+      "F02 contato",
+      "F03 liso",
+      "F04 fibra",
+      "F05 fecho"
+    ],
+    "silencios": [
+      "Suspensão antes da segunda amostra."
+    ],
+    "assinatura": null
+  },
+  "ativos": [
+    {
+      "id": "capa",
+      "estado": "a captar ou produzir"
+    },
+    {
+      "id": "mesa",
+      "estado": "a captar ou produzir"
+    },
+    {
+      "id": "macro",
+      "estado": "a captar ou produzir"
+    },
+    {
+      "id": "convite",
+      "estado": "a captar ou produzir"
+    },
+    {
+      "id": "voz",
+      "estado": "a captar ou produzir"
+    },
+    {
+      "id": "música",
+      "estado": "a captar ou produzir"
+    },
+    {
+      "id": "efeitos",
+      "estado": "a captar ou produzir"
+    }
+  ],
+  "planos": [
+    {
+      "id": "B01",
+      "quadro_in": 0,
+      "quadro_out_exclusivo": 102,
+      "tempo": "ensaio",
+      "fala": "Tem gente que escolhe um livro pela capa.",
+      "acao": "A capa abre e cobre o plano.",
+      "fonte": "capa",
+      "indice_palavra": 7,
+      "direcao": "01_COMERCIAL.md"
+    },
+    {
+      "id": "B02",
+      "quadro_in": 102,
+      "quadro_out_exclusivo": 189,
+      "tempo": "ensaio",
+      "fala": "Aqui, você escolhe até o papel.",
+      "acao": "Luz rasante mostra a fibra.",
+      "fonte": "macro",
+      "indice_palavra": 13,
+      "direcao": "01_COMERCIAL.md"
+    },
+    {
+      "id": "B03",
+      "quadro_in": 189,
+      "quadro_out_exclusivo": 266,
+      "tempo": "ensaio",
+      "fala": "Liso ou com textura?",
+      "acao": "Compara lado a lado.",
+      "fonte": "mesa",
+      "indice_palavra": 14,
+      "direcao": "01_COMERCIAL.md"
+    },
+    {
+      "id": "B04",
+      "quadro_in": 266,
+      "quadro_out_exclusivo": 390,
+      "tempo": "ensaio",
+      "fala": "Vem montar o seu caderno.",
+      "acao": "Mão entrega o caderno.",
+      "fonte": "convite",
+      "indice_palavra": 18,
+      "direcao": "01_COMERCIAL.md"
+    }
+  ],
+  "saidas": [
+    "Master 9:16",
+    "Cópia com legendas",
+    "Texto de legendas",
+    "Mapa editável"
+  ],
+  "controle": [
+    "Ver textura em tela pequena",
+    "Comparar a última palavra com o corte."
+  ],
+  "historico": [
+    "R01. Exemplo de trabalho, sem mídia gravada."
+  ]
+}

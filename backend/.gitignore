@@ -1,0 +1,10 @@
+node_modules/
+jobs/
+exports/
+data/projects.json
+data/props-test.json
+data/props-bruto-test.json
+public/generated/
+public/imported/
+.env
+.DS_Store

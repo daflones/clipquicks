@@ -1,0 +1,596 @@
+{
+  "projeto": "ClipQuick",
+  "prefixo_publico_sugerido": "/clipquick/",
+  "arquivos": [
+    {
+      "arquivo": "dashboard/anuncio-480.webp",
+      "area": "dashboard",
+      "origem": "fotografia conceitual gerada para o projeto",
+      "bytes": 15968,
+      "tipo": "image/webp",
+      "descricao": "Âmbar, campanha solar de perfumaria",
+      "largura": 480,
+      "altura": 270
+    },
+    {
+      "arquivo": "dashboard/anuncio-960.webp",
+      "area": "dashboard",
+      "origem": "fotografia conceitual gerada para o projeto",
+      "bytes": 51420,
+      "tipo": "image/webp",
+      "descricao": "Âmbar, campanha solar de perfumaria",
+      "largura": 960,
+      "altura": 540
+    },
+    {
+      "arquivo": "dashboard/arcade-480.webp",
+      "area": "dashboard",
+      "bytes": 60316,
+      "origem": "Composição ou arte original para o ClipQuick",
+      "tipo": "image/webp",
+      "largura": 480,
+      "altura": 270,
+      "descricao": "Corrida noturna em pixel art"
+    },
+    {
+      "arquivo": "dashboard/arcade-960.webp",
+      "area": "dashboard",
+      "bytes": 189440,
+      "origem": "Composição ou arte original para o ClipQuick",
+      "tipo": "image/webp",
+      "largura": 960,
+      "altura": 540,
+      "descricao": "Corrida noturna em pixel art"
+    },
+    {
+      "arquivo": "dashboard/cinema-480.webp",
+      "area": "dashboard",
+      "origem": "fotografia conceitual gerada para o projeto",
+      "bytes": 16252,
+      "tipo": "image/webp",
+      "descricao": "Montanhista diante de uma serra imaginada ao amanhecer",
+      "largura": 480,
+      "altura": 270
+    },
+    {
+      "arquivo": "dashboard/cinema-960.webp",
+      "area": "dashboard",
+      "origem": "fotografia conceitual gerada para o projeto",
+      "bytes": 50634,
+      "tipo": "image/webp",
+      "descricao": "Montanhista diante de uma serra imaginada ao amanhecer",
+      "largura": 960,
+      "altura": 540
+    },
+    {
+      "arquivo": "dashboard/entrevista-480.webp",
+      "area": "dashboard",
+      "bytes": 19668,
+      "origem": "Composição ou arte original para o ClipQuick",
+      "tipo": "image/webp",
+      "largura": 480,
+      "altura": 270,
+      "descricao": "Convidada ao microfone em um estúdio de podcast"
+    },
+    {
+      "arquivo": "dashboard/entrevista-960.webp",
+      "area": "dashboard",
+      "bytes": 47514,
+      "origem": "Composição ou arte original para o ClipQuick",
+      "tipo": "image/webp",
+      "largura": 960,
+      "altura": 540,
+      "descricao": "Convidada ao microfone em um estúdio de podcast"
+    },
+    {
+      "arquivo": "dashboard/inicio-projeto-1440.webp",
+      "area": "dashboard",
+      "origem": "arte editorial gerada para o ClipQuick",
+      "bytes": 72124,
+      "tipo": "image/webp",
+      "descricao": "Estação de montagem com mesa de cor e dois monitores",
+      "largura": 1440,
+      "altura": 480
+    },
+    {
+      "arquivo": "dashboard/inicio-projeto-720.webp",
+      "area": "dashboard",
+      "origem": "arte editorial gerada para o ClipQuick",
+      "bytes": 25198,
+      "tipo": "image/webp",
+      "descricao": "Estação de montagem com mesa de cor e dois monitores",
+      "largura": 720,
+      "altura": 240
+    },
+    {
+      "arquivo": "dashboard/neon-3d-480.webp",
+      "area": "dashboard",
+      "bytes": 21692,
+      "origem": "Composição ou arte original para o ClipQuick",
+      "tipo": "image/webp",
+      "largura": 480,
+      "altura": 270,
+      "descricao": "Fone de ouvido em vidro fumê e neon ciano e magenta"
+    },
+    {
+      "arquivo": "dashboard/neon-3d-960.webp",
+      "area": "dashboard",
+      "bytes": 66878,
+      "origem": "Composição ou arte original para o ClipQuick",
+      "tipo": "image/webp",
+      "largura": 960,
+      "altura": 540,
+      "descricao": "Fone de ouvido em vidro fumê e neon ciano e magenta"
+    },
+    {
+      "arquivo": "ferramentas/audio.gif",
+      "area": "ferramentas",
+      "origem": "demonstração gráfica com frames, legendas ou áudio dos testes próprios",
+      "bytes": 117215,
+      "tipo": "image/gif",
+      "descricao": "Formas de onda alinhadas dos três segundos finais das versões A e B",
+      "largura": 560,
+      "altura": 315,
+      "duracao_s": 6.01,
+      "audio": false
+    },
+    {
+      "arquivo": "ferramentas/audio.mp4",
+      "area": "ferramentas",
+      "origem": "demonstração gráfica com frames, legendas ou áudio dos testes próprios",
+      "bytes": 160567,
+      "tipo": "video/mp4",
+      "descricao": "Formas de onda alinhadas dos três segundos finais das versões A e B",
+      "largura": 960,
+      "altura": 540,
+      "duracao_s": 6.0,
+      "audio": true
+    },
+    {
+      "arquivo": "ferramentas/audio.webp",
+      "area": "ferramentas",
+      "origem": "demonstração gráfica com frames, legendas ou áudio dos testes próprios",
+      "bytes": 25952,
+      "tipo": "image/webp",
+      "descricao": "Formas de onda alinhadas dos três segundos finais das versões A e B",
+      "largura": 960,
+      "altura": 540
+    },
+    {
+      "arquivo": "ferramentas/comparar-ab.gif",
+      "area": "ferramentas",
+      "origem": "demonstração gráfica com frames, legendas ou áudio dos testes próprios",
+      "bytes": 171165,
+      "tipo": "image/gif",
+      "descricao": "O mesmo disco em flat e neon 3D, lado a lado",
+      "largura": 560,
+      "altura": 315,
+      "duracao_s": 6.01,
+      "audio": false
+    },
+    {
+      "arquivo": "ferramentas/comparar-ab.mp4",
+      "area": "ferramentas",
+      "origem": "demonstração gráfica com frames, legendas ou áudio dos testes próprios",
+      "bytes": 105336,
+      "tipo": "video/mp4",
+      "descricao": "O mesmo disco em flat e neon 3D, lado a lado",
+      "largura": 960,
+      "altura": 540,
+      "duracao_s": 6.0,
+      "audio": false
+    },
+    {
+      "arquivo": "ferramentas/comparar-ab.webp",
+      "area": "ferramentas",
+      "origem": "demonstração gráfica com frames, legendas ou áudio dos testes próprios",
+      "bytes": 33860,
+      "tipo": "image/webp",
+      "descricao": "O mesmo disco em flat e neon 3D, lado a lado",
+      "largura": 960,
+      "altura": 540
+    },
+    {
+      "arquivo": "ferramentas/cortes.gif",
+      "area": "ferramentas",
+      "origem": "demonstração gráfica com frames, legendas ou áudio dos testes próprios",
+      "bytes": 100255,
+      "tipo": "image/gif",
+      "descricao": "Trechos de dois brutos e cursor na montagem de seis segundos",
+      "largura": 560,
+      "altura": 315,
+      "duracao_s": 6.01,
+      "audio": false
+    },
+    {
+      "arquivo": "ferramentas/cortes.mp4",
+      "area": "ferramentas",
+      "origem": "demonstração gráfica com frames, legendas ou áudio dos testes próprios",
+      "bytes": 48455,
+      "tipo": "video/mp4",
+      "descricao": "Trechos de dois brutos e cursor na montagem de seis segundos",
+      "largura": 960,
+      "altura": 540,
+      "duracao_s": 6.0,
+      "audio": false
+    },
+    {
+      "arquivo": "ferramentas/cortes.webp",
+      "area": "ferramentas",
+      "origem": "demonstração gráfica com frames, legendas ou áudio dos testes próprios",
+      "bytes": 21124,
+      "tipo": "image/webp",
+      "descricao": "Trechos de dois brutos e cursor na montagem de seis segundos",
+      "largura": 960,
+      "altura": 540
+    },
+    {
+      "arquivo": "ferramentas/guia.gif",
+      "area": "ferramentas",
+      "origem": "demonstração gráfica com frames, legendas ou áudio dos testes próprios",
+      "bytes": 92630,
+      "tipo": "image/gif",
+      "descricao": "Quadro de referência junto a gancho, ação e resultado por intervalo",
+      "largura": 560,
+      "altura": 315,
+      "duracao_s": 6.01,
+      "audio": false
+    },
+    {
+      "arquivo": "ferramentas/guia.mp4",
+      "area": "ferramentas",
+      "origem": "demonstração gráfica com frames, legendas ou áudio dos testes próprios",
+      "bytes": 41168,
+      "tipo": "video/mp4",
+      "descricao": "Quadro de referência junto a gancho, ação e resultado por intervalo",
+      "largura": 960,
+      "altura": 540,
+      "duracao_s": 6.0,
+      "audio": false
+    },
+    {
+      "arquivo": "ferramentas/guia.webp",
+      "area": "ferramentas",
+      "origem": "demonstração gráfica com frames, legendas ou áudio dos testes próprios",
+      "bytes": 22534,
+      "tipo": "image/webp",
+      "descricao": "Quadro de referência junto a gancho, ação e resultado por intervalo",
+      "largura": 960,
+      "altura": 540
+    },
+    {
+      "arquivo": "ferramentas/legendas.gif",
+      "area": "ferramentas",
+      "origem": "demonstração gráfica com frames, legendas ou áudio dos testes próprios",
+      "bytes": 121570,
+      "tipo": "image/gif",
+      "descricao": "Quadro da montagem, texto ativo e tempos das legendas",
+      "largura": 560,
+      "altura": 315,
+      "duracao_s": 6.01,
+      "audio": false
+    },
+    {
+      "arquivo": "ferramentas/legendas.mp4",
+      "area": "ferramentas",
+      "origem": "demonstração gráfica com frames, legendas ou áudio dos testes próprios",
+      "bytes": 54091,
+      "tipo": "video/mp4",
+      "descricao": "Quadro da montagem, texto ativo e tempos das legendas",
+      "largura": 960,
+      "altura": 540,
+      "duracao_s": 6.0,
+      "audio": false
+    },
+    {
+      "arquivo": "ferramentas/legendas.webp",
+      "area": "ferramentas",
+      "origem": "demonstração gráfica com frames, legendas ou áudio dos testes próprios",
+      "bytes": 21888,
+      "tipo": "image/webp",
+      "descricao": "Quadro da montagem, texto ativo e tempos das legendas",
+      "largura": 960,
+      "altura": 540
+    },
+    {
+      "arquivo": "fontes/OFL-Instrument-Sans.txt",
+      "area": "fontes",
+      "origem": "fonte distribuída com licença OFL no pacote",
+      "bytes": 4403,
+      "tipo": "text/plain"
+    },
+    {
+      "arquivo": "fontes/OFL-Inter.txt",
+      "area": "fontes",
+      "origem": "fonte distribuída com licença OFL no pacote",
+      "bytes": 4380,
+      "tipo": "text/plain"
+    },
+    {
+      "arquivo": "fontes/instrument.woff2",
+      "area": "fontes",
+      "origem": "fonte distribuída com licença OFL no pacote",
+      "bytes": 88784,
+      "tipo": "font/woff2"
+    },
+    {
+      "arquivo": "fontes/inter.woff2",
+      "area": "fontes",
+      "origem": "fonte distribuída com licença OFL no pacote",
+      "bytes": 352240,
+      "tipo": "font/woff2"
+    },
+    {
+      "arquivo": "guias/camadas-motion-1080.webp",
+      "area": "guias",
+      "origem": "arte editorial gerada para o ClipQuick",
+      "bytes": 65346,
+      "tipo": "image/webp",
+      "descricao": "Montanhas de papel em planos separados, com um disco âmbar ao fundo",
+      "largura": 1080,
+      "altura": 608
+    },
+    {
+      "arquivo": "guias/camadas-motion-640.webp",
+      "area": "guias",
+      "origem": "arte editorial gerada para o ClipQuick",
+      "bytes": 22782,
+      "tipo": "image/webp",
+      "descricao": "Montanhas de papel em planos separados, com um disco âmbar ao fundo",
+      "largura": 640,
+      "altura": 360
+    },
+    {
+      "arquivo": "guias/mesa-de-estilo-1080.webp",
+      "area": "guias",
+      "origem": "mesa de direção de arte conceitual",
+      "bytes": 136422,
+      "tipo": "image/webp",
+      "descricao": "Painel de quatro referências independentes: pixel art, neon 3D, entrevista e publicidade",
+      "largura": 1080,
+      "altura": 771
+    },
+    {
+      "arquivo": "guias/mesa-de-estilo-640.webp",
+      "area": "guias",
+      "origem": "mesa de direção de arte conceitual",
+      "bytes": 59724,
+      "tipo": "image/webp",
+      "descricao": "Painel de quatro referências independentes: pixel art, neon 3D, entrevista e publicidade",
+      "largura": 640,
+      "altura": 457
+    },
+    {
+      "arquivo": "landing/banner-revisao-1600.webp",
+      "area": "landing",
+      "origem": "arte editorial criada para o projeto",
+      "bytes": 75044,
+      "tipo": "image/webp",
+      "descricao": "Tira de filme com reflexos verde-menta e âmbar sobre fundo escuro",
+      "largura": 1600,
+      "altura": 533
+    },
+    {
+      "arquivo": "landing/banner-revisao-800.webp",
+      "area": "landing",
+      "origem": "arte editorial criada para o projeto",
+      "bytes": 26234,
+      "tipo": "image/webp",
+      "descricao": "Tira de filme com reflexos verde-menta e âmbar sobre fundo escuro",
+      "largura": 800,
+      "altura": 267
+    },
+    {
+      "arquivo": "landing/compartilhar.jpg",
+      "area": "landing",
+      "origem": "arte editorial criada para o projeto",
+      "bytes": 177077,
+      "tipo": "image/jpeg",
+      "descricao": "ClipQuick. Edite seu vídeo conversando. Veja uma prévia de 15 segundos.",
+      "largura": 1200,
+      "altura": 630
+    },
+    {
+      "arquivo": "landing/hero-1600.webp",
+      "area": "landing",
+      "origem": "arte editorial criada para o projeto",
+      "bytes": 156604,
+      "tipo": "image/webp",
+      "descricao": "Seleção de campanha, entrevista, pixel art e direção 3D",
+      "largura": 1600,
+      "altura": 900
+    },
+    {
+      "arquivo": "landing/hero-960.webp",
+      "area": "landing",
+      "origem": "arte editorial criada para o projeto",
+      "bytes": 66404,
+      "tipo": "image/webp",
+      "descricao": "Seleção de campanha, entrevista, pixel art e direção 3D",
+      "largura": 960,
+      "altura": 540
+    },
+    {
+      "arquivo": "landing/hero-em-movimento.mp4",
+      "area": "landing",
+      "origem": "arte editorial criada para o projeto",
+      "bytes": 650607,
+      "tipo": "video/mp4",
+      "descricao": "Seleção de campanha, entrevista, pixel art e direção 3D",
+      "largura": 960,
+      "altura": 540,
+      "duracao_s": 8.0,
+      "audio": false
+    },
+    {
+      "arquivo": "landing/hero-mobile.webp",
+      "area": "landing",
+      "origem": "arte editorial criada para o projeto",
+      "bytes": 132318,
+      "tipo": "image/webp",
+      "descricao": "Seleção de campanha, entrevista, pixel art e direção 3D",
+      "largura": 720,
+      "altura": 860
+    },
+    {
+      "arquivo": "marca/clipquick-fundo-claro.png",
+      "area": "marca",
+      "origem": "identidade visual criada para o projeto",
+      "bytes": 42520,
+      "tipo": "image/png",
+      "descricao": "Assinatura ClipQuick com símbolo verde-menta",
+      "largura": 752,
+      "altura": 220
+    },
+    {
+      "arquivo": "marca/clipquick-fundo-escuro.png",
+      "area": "marca",
+      "origem": "identidade visual criada para o projeto",
+      "bytes": 42447,
+      "tipo": "image/png",
+      "descricao": "Assinatura ClipQuick com símbolo verde-menta",
+      "largura": 752,
+      "altura": 220
+    },
+    {
+      "arquivo": "marca/icone-180.png",
+      "area": "marca",
+      "origem": "identidade visual criada para o projeto",
+      "bytes": 27256,
+      "tipo": "image/png",
+      "descricao": "Símbolo ClipQuick em verde-menta com película e botão de reprodução",
+      "largura": 180,
+      "altura": 180
+    },
+    {
+      "arquivo": "marca/icone-32.png",
+      "area": "marca",
+      "origem": "identidade visual criada para o projeto",
+      "bytes": 2066,
+      "tipo": "image/png",
+      "descricao": "Símbolo ClipQuick em verde-menta com película e botão de reprodução",
+      "largura": 32,
+      "altura": 32
+    },
+    {
+      "arquivo": "marca/simbolo.png",
+      "area": "marca",
+      "origem": "identidade visual criada para o projeto",
+      "bytes": 175348,
+      "tipo": "image/png",
+      "descricao": "Símbolo ClipQuick em verde-menta com película e botão de reprodução",
+      "largura": 512,
+      "altura": 512
+    },
+    {
+      "arquivo": "videos/anuncio.mp4",
+      "area": "videos",
+      "origem": "filme demonstrativo autoral composto para o projeto",
+      "bytes": 9086956,
+      "tipo": "video/mp4",
+      "descricao": "Âmbar, anúncio de perfumaria composto em Remotion com frasco, tangerina, aplicação e CTA",
+      "largura": 720,
+      "altura": 1280,
+      "duracao_s": 15.0,
+      "audio": true
+    },
+    {
+      "arquivo": "videos/arcade.mp4",
+      "area": "videos",
+      "bytes": 5792905,
+      "origem": "Composição ou arte original para o ClipQuick",
+      "largura": 960,
+      "altura": 540,
+      "duracao_s": 6.0,
+      "audio": false,
+      "tipo": "video/mp4",
+      "descricao": "Última curva, teaser de jogo em pixel art composto em HyperFrames"
+    },
+    {
+      "arquivo": "videos/cinema.mp4",
+      "area": "videos",
+      "origem": "filme demonstrativo autoral composto para o projeto",
+      "bytes": 815677,
+      "tipo": "video/mp4",
+      "descricao": "Antes do sol, estudo de paisagem em três enquadramentos",
+      "largura": 960,
+      "altura": 540,
+      "duracao_s": 10.0,
+      "audio": true
+    },
+    {
+      "arquivo": "videos/poster-a.webp",
+      "area": "videos",
+      "origem": "filme demonstrativo autoral composto para o projeto",
+      "bytes": 19922,
+      "tipo": "image/webp",
+      "descricao": "Pulso. Campanha musical em revisão A, disco flat.",
+      "largura": 540,
+      "altura": 960
+    },
+    {
+      "arquivo": "videos/poster-anuncio.webp",
+      "area": "videos",
+      "origem": "filme demonstrativo autoral composto para o projeto",
+      "bytes": 48050,
+      "tipo": "image/webp",
+      "descricao": "Âmbar, anúncio de perfumaria composto em Remotion com frasco, tangerina, aplicação e CTA",
+      "largura": 720,
+      "altura": 1280
+    },
+    {
+      "arquivo": "videos/poster-arcade.webp",
+      "area": "videos",
+      "bytes": 80180,
+      "origem": "Composição ou arte original para o ClipQuick",
+      "tipo": "image/webp",
+      "largura": 960,
+      "altura": 540,
+      "descricao": "Última curva, teaser de jogo em pixel art composto em HyperFrames"
+    },
+    {
+      "arquivo": "videos/poster-b.webp",
+      "area": "videos",
+      "origem": "filme demonstrativo autoral composto para o projeto",
+      "bytes": 17082,
+      "tipo": "image/webp",
+      "descricao": "Pulso. Campanha musical em revisão B, disco neon em perspectiva e trilha reduzida no final.",
+      "largura": 540,
+      "altura": 960
+    },
+    {
+      "arquivo": "videos/poster-cinema.webp",
+      "area": "videos",
+      "origem": "filme demonstrativo autoral composto para o projeto",
+      "bytes": 36992,
+      "tipo": "image/webp",
+      "descricao": "Antes do sol, estudo de paisagem em três enquadramentos",
+      "largura": 960,
+      "altura": 540
+    },
+    {
+      "arquivo": "videos/previa-A.mp4",
+      "area": "videos",
+      "origem": "filme demonstrativo autoral composto para o projeto",
+      "bytes": 944122,
+      "tipo": "video/mp4",
+      "descricao": "Pulso. Campanha musical em revisão A, disco flat.",
+      "largura": 540,
+      "altura": 960,
+      "duracao_s": 15.0,
+      "audio": true
+    },
+    {
+      "arquivo": "videos/previa-B.mp4",
+      "area": "videos",
+      "origem": "filme demonstrativo autoral composto para o projeto",
+      "bytes": 1112424,
+      "tipo": "video/mp4",
+      "descricao": "Pulso. Campanha musical em revisão B, disco neon em perspectiva e trilha reduzida no final.",
+      "largura": 540,
+      "altura": 960,
+      "duracao_s": 15.0,
+      "audio": true
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "formato": "estudio-motion/1",
+  "id": "",
+  "cliente": "",
+  "serie": null,
+  "versao": 1,
+  "fase": "briefing",
+  "pedido": "",
+  "idioma": "pt-BR",
+  "publico_situacao": "",
+  "objetivo": "",
+  "acao_final": null,
+  "fatos": [],
+  "hipoteses": [],
+  "pendencias": [],
+  "nao_afirmar": [],
+  "destino": {
+    "canal": "",
+    "largura": null,
+    "altura": null,
+    "fps": null,
+    "hz": 48000,
+    "quadros": null,
+    "tempo": "estimado",
+    "duracao_livre": true
+  },
+  "conceito": {
+    "ideia": "",
+    "gancho": "",
+    "protagonista": "",
+    "tensao": "",
+    "prova": "",
+    "virada": "",
+    "motivo_visual": "",
+    "ultimo_quadro": ""
+  },
+  "referencias_por_funcao": [],
+  "arte": {
+    "materiais": [],
+    "paleta_por_funcao": {},
+    "tipografia": [],
+    "composicao": "",
+    "luz": "",
+    "movimento": "",
+    "nao_usar": []
+  },
+  "personagens": [],
+  "cenarios": [],
+  "voz": {
+    "origem": "",
+    "interlocutor": "",
+    "intencao": "",
+    "pronuncias": [],
+    "texto_literal": ""
+  },
+  "som": {
+    "relogio": "",
+    "musica": "",
+    "ambiente": "",
+    "efeitos": [],
+    "silencios": [],
+    "assinatura": null
+  },
+  "ativos": [],
+  "planos": [],
+  "saidas": [],
+  "controle": [],
+  "historico": []
+}

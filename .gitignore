@@ -1,0 +1,33 @@
+# Dependências
+node_modules/
+
+# Segredos — NUNCA commitar
+.env
+.env.*
+!.env.example
+*.local
+
+# Dados do usuário e estado do backend
+backend/data/
+backend/jobs/
+backend/exports/
+backend/public/generated/
+backend/public/imported/
+
+# Cache de build do Remotion (regenerado no primeiro render)
+backend/.remotion-bundle/
+
+# Builds
+frontend/dist/
+backend/tmp/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Sistema
+.DS_Store
+Thumbs.db
+nul
+*.log

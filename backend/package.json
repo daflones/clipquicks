@@ -1,0 +1,26 @@
+{
+  "name": "backclipquick",
+  "version": "0.1.0",
+  "private": true,
+  "type": "commonjs",
+  "description": "Worker e API de geração do ClipQuick",
+  "scripts": {
+    "dev": "node src/server.js",
+    "render:demo": "node src/demo.js",
+    "verify:stems": "node src/verify-stems.js",
+    "test": "node src/tests/timeline.test.js"
+  },
+  "dependencies": {
+    "@remotion/bundler": "4.0.548",
+    "@remotion/media": "^4.0.548",
+    "@remotion/renderer": "4.0.548",
+    "@remotion/transitions": "4.0.548",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "multer": "^2.0.2",
+    "react": "19.2.0",
+    "react-dom": "19.2.0",
+    "remotion": "4.0.548"
+  }
+}

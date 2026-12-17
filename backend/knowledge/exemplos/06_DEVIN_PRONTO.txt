@@ -1,0 +1,66 @@
+DEVIN  /  PRODUÇÃO DE ÁUDIO  /  LINHA DE DENTRO • CADERNO R01
+
+Produza um pacote de áudio para um comercial brasileiro de um ateliê fictício. A partir da sua entrega vamos montar a imagem. A integração pretendida é o ElevenLabs. Use uma voz e recursos já autorizados para este projeto e o orçamento autorizado. Verifique disponibilidade, custo e permissões antes de consumir créditos. Se faltarem credenciais ou autorização, não compre créditos nem use serviços alternativos externos por conta própria. Prepare o restante e declare exatamente a pendência. Não mostre segredos, não faça commit e não publique. Crie uma pasta de trabalho nova. Não use mídia de outros clientes.
+
+O filme começa com o dedo levantando uma capa de linho, descobre o papel, compara duas superfícies e entrega o caderno pronto. A sensação é de estar do outro lado da bancada. Janela de ensaio de aproximadamente 13 s, livre para ajustar à interpretação. Imagem a 30 q/s. Áudio de trabalho a 48 kHz. Não há material de voz gravado neste exemplo.
+
+01  GRAVE APENAS AS PALAVRAS ENTRE OS MARCADORES
+
+<<<INICIO_FALA>>>
+Tem gente que escolhe um livro pela capa.
+Aqui, você escolhe até o papel.
+Liso ou com textura?
+Vem montar o seu caderno.
+<<<FIM_FALA>>>
+
+São 23 palavras separadas por espaços ou quebras. Índices de 0 a 22. Guarde o texto em script_final.txt, sem delimitadores. Leia como uma pessoa brasileira adulta que atende um cliente interessado pela primeira vez. Timbre médio, próximo, articulação macia, ritmo de conversa. Som limpo, sem música, sem sala grande, sem voz de locutor de oferta. Evite inspirar de modo audível entre todas as linhas. Não imite ninguém. Use a voz pt-BR natural disponível e liberada. Registre o identificador e os parâmetros realmente aceitos, sem chaves.
+
+A primeira linha é uma constatação com um sorriso discreto. Solte “capa” como o gesto de abrir. Na segunda, dê uma pausa curta depois de “Aqui” e faça “até” sugerir descoberta. Na terceira ofereça duas escolhas reais, com uma suspensão depois de “Liso”. Na quarta abaixe um pouco a energia e convide pelo olhar. Pronuncie “seu caderno” inteiro. Sem acrescentar o nome da loja. Reserve pelo menos 1,0 s após o fim da última palavra.
+
+02  MÚSICA E AMBIÊNCIA
+
+Crie um instrumental original de câmara pequeno, caloroso, tátil, próximo e sóbrio, sem vocal ou coro. Imagine uma bancada de madeira em uma tarde de luz difusa. Pizzicatos abafados de violão de nylon, uma terça suave em tecla de feltro e quase nada de grave. Apoio discreto, sem bateria marcada e sem melodia insistente. Peça duração compatível com a voz já medida e folga para recortar. Recuse resultados que tenham fala ou assinatura prévia de outro projeto. Preserve o original e marque origem, licença ou restrições disponíveis.
+
+Comece quase seco. Na abertura de “capa”, apareça a primeira nota curta. A segunda nota acompanha “Aqui”. Tire a melodia antes de “Liso” e mantenha o meio livre para o som do papel. Devolva uma terça quente só no convite, deixe a ressonância cair até o silêncio. Sem assinatura institucional. A ambiência, se necessária, é uma sala pequena e silenciosa, sem rua, pessoas, cliques nem máquinas. Não sacrifique a inteligibilidade por textura.
+
+03  GERE CADA EFEITO ISOLADO
+
+F01 — tecido de linho esticado sobre capa rígida que desliza sob um dedo e começa a abrir, ouvido de perto em sala seca, 0,5 s. Atrito macio cresce e termina sem pancada, sem voz ou música. Alinhe o início do atrito útil a “capa”.
+F02 — uma folha encosta levemente em uma lâmina de madeira, 0,35 s, toque curto de celulose seguido de ar muito discreto. Sem batida de livro pesado nem reverb. O contato coincide com “papel”. Omita se competir com a fala.
+F03 — polpa do dedo desliza em papel de escrita muito liso, tomada próxima de 0,42 s, atrito fino uniforme, pequena liberação, sem caneta, sem fala, sem música. Comece depois do ataque da palavra “Liso”.
+F04 — a mesma passada agora em papel de fibra aparente, textura de grão curta e seca, 0,55 s, mesmo nível aparente de F03. Comece logo depois da primeira sílaba de “textura”. O ruído não deve apagar a pergunta.
+F05 — fechamento leve de capa macia em bloco pequeno de folhas, 0,6 s. Contato de cartão e breve compressão do ar. Sem impacto cinematográfico. O contato acontece depois da última sílaba de “caderno”. Se a terça musical já resolver o final, deixe o efeito isolado e fora da mistura.
+
+04  DEIXAS DE IMAGEM E SOM
+
+Cada linha dá ID, índice na fala, evento e decisão. Meça as palavras da tomada final. Preserve a pontuação. Para atraso intencional use uma segunda deixa de ação ligada à palavra, sem alterar o tempo real da palavra.
+B01 | 0 Tem | abrir no macro da capa | voz limpa
+B01a | 7 capa. | ponta da capa levanta | F01 e nota se não houver conflito
+B02 | 8 Aqui, | revelar a página | nota abafada
+B02a | 11 até | o dedo paira | sem efeito
+B02b | 13 papel. | contato | F02 opcional
+B03 | 14 Liso | primeira amostra | F03 como ação com atraso medido
+B03b | 17 textura? | segunda amostra | F04 como ação
+B04 | 18 Vem | plano de cima | terça de convite
+B04a | 22 caderno. | segunda mão recebe a peça | voz inteira
+B04b | evento | contato final depois da fala | F05 opcional e cauda
+
+05  FINALIZAÇÃO E ENTREGA
+
+Alinhe por palavra, confira a fala com o roteiro e ouça a intenção. Nunca crie tempos fictícios. Se a ferramenta não devolver alinhamento, use alinhador autorizado ou marque a lacuna. Não estique a voz para caber na estimativa. Conserve pelo menos um segundo após a fala e toda a cauda audível. Arredonde a duração final para cima em quadros completos. Um quadro corresponde a 1.600 amostras por canal. Para cada início de palavra use piso do tempo vezes 30 e para seu fim use teto, exclusivo. Para eventos sincronizados escolha o quadro mais próximo e registre a amostra real. Compense o deslocamento do contato dentro de cada arquivo de efeito.
+
+Mantenha voz ao centro, instrumental discreto e microsons compreensíveis em mono. Ouça no volume baixo. Alvo de ensaio para a prévia final, cerca de −16 LUFS integrados e máximo −1,5 dBTP. Registre os valores medidos e não force o limitador para impor a meta. Pistas de montagem em WAV PCM 24 bits e 48 kHz, com origem zero e número de amostras idêntico. Mantenha também os originais. Documente o ganho de cada canal. Não some a prévia final aos stems.
+
+Entregue LinhaDeDentro_R01_Audio.zip com estes itens, em caminhos relativos. Se uma parte falhar, identifique o pacote como parcial. Não invente arquivos ou mídia processada.
+
+• script_final.txt, voice_settings.json, narration_original no formato recebido, narration_master.wav e narration_timeline.wav.
+• music_original no formato recebido, music_settings.json, music_cues.json e music_stems/instrumental_bed.wav. Não há assinatura.
+• sound_effects/ com os originais F01 a F05 disponíveis, sfx_timeline.wav e sfx.json com contato interno em amostras, posição, ganho, origem, fades, uso e motivo de descarte quando houver.
+• preview_mix.wav com voz e cama, preview_mix_sfx.wav com a prévia completa e uma cópia leve para escuta se possível.
+• alignment_raw.json quando houver e alignment_words.json como lista de 23 objetos com text, start, end, frame_in e frame_out_exclusive. Use segundos numéricos e preserve pontuação.
+• scene_cues.json como lista de objetos com id único, script_word_index ou null, anchor (word_start ou action), time em segundos, frame, sample, type, source e effect_id quando usado.
+• timeline.json com fps 30, sample_rate 48000, film_frames, film_samples, film_seconds, first_word, last_word, pauses e signature_start_sample null.
+• subtitles.srt e subtitles.vtt divididos por sentido, sem trocar palavras. README.md e quality_report.md com origem, permissões, medições, lacunas e consumo observado.
+• audio_manifest.json como lista de objetos path e sha256 para cada arquivo final exceto o próprio manifesto. Calcule os hashes por último. Acrescente duração, formato, canais e origem quando aplicável.
+
+Reabra o ZIP, verifique os hashes, o áudio, a integridade dos 23 tokens, as deixas e os silêncios. Devolva o pacote, a duração, os tempos de “capa”, “papel”, “Liso”, “textura?” e “Vem” e uma lista breve das pendências reais.
