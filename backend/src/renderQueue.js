@@ -4,7 +4,7 @@ const path = require('node:path');
 const {spawn} = require('node:child_process');
 const {createJob, updateJob, updateProject} = require('./store');
 const {synthesizeNarration, run} = require('./voice');
-const {buildCreativePlan, critiqueRenderedVideo} = require('./ai/creativePlan');
+const {buildCreativePlan, repairCreativePlan, critiqueRenderedVideo} = require('./ai/creativePlan');
 const {transcribeAudio, analyzeNarrationContent, groqConfigured} = require('./ai/groq');
 const {analyzeAudioEnvelope} = require('./audioEnvelope');
 const {buildPalavras, fromWhisperWords} = require('./studio/palavras');
@@ -26,6 +26,7 @@ const STAGES = {
   'renderizando': {label: 'Renderizando quadros', detail: 'Compondo o filme quadro a quadro'},
   'verificando': {label: 'Verificando arquivo', detail: 'Conferindo codec, dimensões, duração e áudio do MP4'},
   'critica-ia': {label: 'Crítica do diretor', detail: 'IA avalia o filme pronto e aponta correções'},
+  'reparo-criativo': {label: 'Reparo criativo', detail: 'O diretor reescreve o plano endereçando cada correção da crítica'},
   'pacote-de-audio': {label: 'Pacote de áudio', detail: 'Mixando stems, legendas e manifesto de entrega'},
   'exportando': {label: 'Exportando', detail: 'Copiando o arquivo final para a pasta de exportação'},
   'concluido': {label: 'Concluído', detail: 'Prévia pronta para assistir'},
@@ -190,7 +191,7 @@ async function processJob(jobId, payload) {
       return !baseRevision || baseRevision.changes?.[campo] !== atual;
     });
     const herdado = mudaDirecao ? null : inheritCreativePlan(project, revision, jobId, jobsDir);
-    const creativePlan = herdado || await buildCreativePlan({project, revision, transcript: voiceTranscript, workDir: jobsDir});
+    let creativePlan = herdado || await buildCreativePlan({project, revision, transcript: voiceTranscript, workDir: jobsDir});
     updateJob(jobId, {
       progress: 12,
       creativeAnalysis: {
@@ -332,7 +333,8 @@ async function processJob(jobId, payload) {
       }))
       : (voiceTranscript?.segments || []);
 
-    const props = {
+    const keyVisual = firstImageAsset(project);
+    const buildProps = (plan) => ({
       title: project.title,
       heroTreatment: revision.changes.heroTreatment,
       musicDipFinal: revision.changes.musicDipFinal,
@@ -342,67 +344,106 @@ async function processJob(jobId, payload) {
       voiceSegments: captionSegments,
       voiceTranscript: voiceTranscript?.text || '',
       narrationAnalysis,
-      creativePlan,
+      creativePlan: plan,
       audioEnvelope,
       music: musicRel,
       sfx: sfxRel,
-      keyVisual: firstImageAsset(project),
-      hasProductImage: Boolean(firstImageAsset(project)),
+      keyVisual,
+      hasProductImage: Boolean(keyVisual),
       scriptLines: (project.script?.dialogue || []).map((line) => ({text: line.text, delivery: line.delivery || ''})).filter((line) => line.text?.trim()),
       scriptScenes: (project.script?.scenes || []).map((scene) => ({id: scene.id, purpose: scene.purpose, visualDirection: scene.visualDirection || ''})),
       cta: project.script?.cta || '',
       durationSeconds: project.durationSeconds || 15,
       styleGuide: project.styleGuide,
       ...(bruto ? {sourceVideo: bruto.publicPath} : {})
-    };
-    const propsFile = path.join(jobsDir, 'props.json');
-    fs.writeFileSync(propsFile, JSON.stringify(props, null, 2));
-    const tempOutput = path.join(jobsDir, 'render.mp4');
-
-    await new Promise((resolve, reject) => {
-      const child = spawn(process.execPath, [
-        path.resolve(__dirname, 'render.cjs'),
-        '--composition', compositionId,
-        '--props', propsFile,
-        '--out', tempOutput,
-        '--job', jobId
-      ], {windowsHide: true});
-      let stderr = '';
-      child.stdout.on('data', (chunk) => {
-        const text = chunk.toString();
-        for (const line of text.split(/\r?\n/)) {
-          const match = line.match(/^CLIPQUICK_PROGRESS\s+\S+\s+(\d+)/);
-          if (match) {
-            const percent = Math.min(94, 18 + Math.round(Number(match[1]) * 0.76));
-            const {getJob} = require('./store');
-            if (getJob(jobId)?.status !== 'renderizando') setStage(jobId, 'renderizando', percent);
-            else updateJob(jobId, {progress: percent});
-          }
-        }
-      });
-      child.stderr.on('data', (chunk) => { stderr += chunk.toString(); });
-      child.on('error', reject);
-      child.on('close', (code) => {
-        if (code === 0 && fs.existsSync(tempOutput)) resolve();
-        else reject(new Error(stderr || `Render saiu com código ${code}`));
-      });
     });
 
-    setStage(jobId, 'verificando', 96);
-    const meta = await probeMedia(tempOutput);
-    const report = validateMp4(meta, {duration: 15, width: 540, height: 960}, tempOutput);
-    if (!report.ok) {
-      throw new Error(`Verificação reprovou: ${report.checks.filter((check) => !check.ok).map((check) => check.id).join(', ')}`);
+    // Render + verificação técnica de uma tentativa. Cada tentativa grava props
+    // e MP4 próprios — o ciclo de QA compara tentativas por evidência.
+    const renderAttempt = async (plan, tag, progressBase) => {
+      const propsFile = path.join(jobsDir, tag === 'v1' ? 'props.json' : `props-${tag}.json`);
+      fs.writeFileSync(propsFile, JSON.stringify(buildProps(plan), null, 2));
+      const output = path.join(jobsDir, tag === 'v1' ? 'render.mp4' : `render-${tag}.mp4`);
+      await new Promise((resolve, reject) => {
+        const child = spawn(process.execPath, [
+          path.resolve(__dirname, 'render.cjs'),
+          '--composition', compositionId,
+          '--props', propsFile,
+          '--out', output,
+          '--job', jobId
+        ], {windowsHide: true});
+        let stderr = '';
+        child.stdout.on('data', (chunk) => {
+          const text = chunk.toString();
+          for (const line of text.split(/\r?\n/)) {
+            const match = line.match(/^CLIPQUICK_PROGRESS\s+\S+\s+(\d+)/);
+            if (match) {
+              const percent = Math.min(progressBase + 60, progressBase + Math.round(Number(match[1]) * 0.6));
+              const {getJob} = require('./store');
+              if (getJob(jobId)?.status !== 'renderizando') setStage(jobId, 'renderizando', percent);
+              else updateJob(jobId, {progress: percent});
+            }
+          }
+        });
+        child.stderr.on('data', (chunk) => { stderr += chunk.toString(); });
+        child.on('error', reject);
+        child.on('close', (code) => {
+          if (code === 0 && fs.existsSync(output)) resolve();
+          else reject(new Error(stderr || `Render saiu com código ${code}`));
+        });
+      });
+      const meta = await probeMedia(output);
+      const report = validateMp4(meta, {duration: 15, width: 540, height: 960}, output);
+      if (!report.ok) {
+        throw new Error(`Verificação reprovou: ${report.checks.filter((check) => !check.ok).map((check) => check.id).join(', ')}`);
+      }
+      return {output, report};
+    };
+
+    const qaMaxRepairs = Math.max(0, Math.min(2, Number(process.env.CLIPQUICK_QA_MAX_REPAIRS ?? 1)));
+    const qaLoop = [];
+    let activePlan = creativePlan;
+    let tempOutput = null;
+    let report = null;
+    let qualityCritique = null;
+
+    for (let attempt = 1; attempt <= qaMaxRepairs + 1; attempt += 1) {
+      const tag = `v${attempt}`;
+      if (attempt > 1) setStage(jobId, 'renderizando', 30);
+      const rendered = await renderAttempt(activePlan, tag, attempt === 1 ? 18 : 30);
+      tempOutput = rendered.output;
+      report = rendered.report;
+
+      setStage(jobId, attempt === 1 ? 'verificando' : 'critica-ia', 96);
+      try {
+        setStage(jobId, 'critica-ia', 97);
+        qualityCritique = await critiqueRenderedVideo(tempOutput, activePlan);
+        if (qualityCritique) fs.writeFileSync(path.join(jobsDir, `critica-qualidade${attempt > 1 ? `-${tag}` : ''}.json`), JSON.stringify(qualityCritique, null, 2));
+      } catch (error) {
+        warnings.push(`Crítica de qualidade IA indisponível: ${error.message}`);
+      }
+
+      const nota = qualityCritique?.nota_0_a_10 ?? null;
+      const aprovado = qualityCritique ? Boolean(qualityCritique.aprovado) && (nota === null || nota >= 6) : true;
+      qaLoop.push({tentativa: attempt, nota, aprovado, veredito: String(qualityCritique?.veredito || '').slice(0, 240), render: path.basename(tempOutput)});
+
+      // Aprovado, sem crítica disponível, ou limite de tentativas: encerra.
+      if (!qualityCritique || aprovado || attempt > qaMaxRepairs) break;
+
+      // Reparo dirigido: o diretor revê o filme reprovado e reescreve o plano.
+      setStage(jobId, 'reparo-criativo', 25);
+      const repaired = await repairCreativePlan({plan: activePlan, critique: qualityCritique, project, videoPath: tempOutput, workDir: jobsDir}).catch((error) => {
+        warnings.push(`Reparo criativo indisponível: ${error.message}`);
+        return null;
+      });
+      if (!repaired) break;
+      activePlan = repaired;
+      warnings.push(`Prévia re-renderizada após reparo criativo (crítica anterior: nota ${nota ?? '–'}/10).`);
     }
 
-    let qualityCritique = null;
-    try {
-      setStage(jobId, 'critica-ia', 97);
-      qualityCritique = await critiqueRenderedVideo(tempOutput, creativePlan);
-      if (qualityCritique) fs.writeFileSync(path.join(jobsDir, 'critica-qualidade.json'), JSON.stringify(qualityCritique, null, 2));
-    } catch (error) {
-      warnings.push(`Crítica de qualidade IA indisponível: ${error.message}`);
-    }
+    // A tentativa final é sempre a última renderizada — a única que endereça a
+    // crítica mais recente. O histórico qaLoop prova a evolução das notas.
+    creativePlan = activePlan;
 
     // Pacote sonoro do estúdio: stems + pré-mix + manifesto + relatório.
     let audioPackage = null;
@@ -432,6 +473,7 @@ async function processJob(jobId, payload) {
       narrationProvider,
       warnings,
       qualityCritique,
+      qaLoop,
       audioPackage,
       cuePlan: cuePlan ? {scenes: cuePlan.scenes.length, cues: cuePlan.cues.length, subtitles: cuePlan.subtitles.length, words: cuePlan.stats?.words, coverage: cuePlan.stats?.coverage} : null,
       creativeAnalysis: {

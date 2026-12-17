@@ -500,6 +500,29 @@ function StepEntrega({project, jobs}: {project: Project; jobs: Job[]}) {
                   </div>
                 ) : null}
               </div>
+              {(job.qaLoop?.length ?? 0) > 1 ? (
+                <div className="px-5 pb-5">
+                  <SectionLabel className="mb-2 text-zinc-500">Ciclo de reparo — prova da melhoria</SectionLabel>
+                  <div className="flex items-center gap-2 flex-wrap">
+                    {job.qaLoop!.map((attempt, index) => (
+                      <div key={index} className="flex items-center gap-2">
+                        {index > 0 ? <span className="text-zinc-600 text-xs">→</span> : null}
+                        <span className={cx(
+                          'px-2.5 py-1 rounded-lg border text-[11px] font-medium',
+                          attempt.aprovado
+                            ? 'bg-mint-400/10 border-mint-400/25 text-mint-300'
+                            : 'bg-ouro-400/10 border-ouro-400/25 text-ouro-400'
+                        )}>
+                          v{attempt.tentativa} · nota {attempt.nota ?? '–'}{index === job.qaLoop!.length - 1 ? ' · entregue' : ' · reparada'}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                  <p className="mt-2 text-[11px] text-zinc-500 leading-relaxed">
+                    A crítica reprovou a primeira versão e o diretor reescreveu o plano endereçando cada correção — o vídeo entregue é a versão reparada.
+                  </p>
+                </div>
+              ) : null}
             </Card>
           ) : null}
 

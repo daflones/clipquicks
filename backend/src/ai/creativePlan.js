@@ -375,7 +375,69 @@ Plano criativo: ${JSON.stringify({objetivo: plan?.objetivo, tom: plan?.tom, exec
     maxTokens: 2000,
     temperature: 0.08
   });
-  return {...result.data, provider: 'openrouter', model: result.model, custo: result.usage?.cost};
+  return normalizeCritique(result.data, {provider: 'openrouter', model: result.model, custo: result.usage?.cost});
 }
 
-module.exports = {buildCreativePlan, defaultCreativePlan, normalizePlan, createAnalysisProxy, probeMedia, critiqueRenderedVideo, frameStrip, videoStrips};
+// O contrato da crítica não pode depender da IA obedecer cada chave à risca:
+// normaliza variantes (nota/score/pontuacao, problemas/issues) para a forma
+// canônica consumida pelo job e pela UI.
+function normalizeCritique(data, meta = {}) {
+  const src = data && typeof data === 'object' ? data : {};
+  const arr = (value) => (Array.isArray(value) ? value.map((item) => String(item || '').trim()).filter(Boolean) : []);
+  const notaRaw = src.nota_0_a_10 ?? src.nota ?? src.score ?? src.pontuacao ?? null;
+  const nota = Number.isFinite(Number(notaRaw)) ? Math.max(0, Math.min(10, Number(notaRaw))) : null;
+  return {
+    nota_0_a_10: nota,
+    aprovado: Boolean(src.aprovado ?? (nota !== null && nota >= 7)),
+    parece_profissional: Boolean(src.parece_profissional ?? src.profissional ?? false),
+    problemas: arr(src.problemas ?? src.issues ?? src.defeitos),
+    pontos_fortes: arr(src.pontos_fortes ?? src.fortes),
+    correcoes_prioritarias: arr(src.correcoes_prioritarias ?? src.correcoes ?? src.fixes),
+    por_cena: Array.isArray(src.por_cena) ? src.por_cena.filter((item) => item && typeof item === 'object') : [],
+    veredito: String(src.veredito || src.verdict || '').trim(),
+    ...meta
+  };
+}
+
+// Reparo dirigido (spec 06 — ciclo QA): o diretor assiste ao filme reprovado,
+// lê a crítica e produz um plano REVISADO que endereça cada correção. Autor da
+// reparação = mesmo modelo do plano; o crítico continua sendo a crítica já feita
+// (autor != crítico no ciclo: a re-crítica do novo render é uma chamada nova).
+async function repairCreativePlan({plan, critique, project, videoPath, workDir}) {
+  if (!openRouterConfigured()) return null;
+  const dir = path.join(workDir, 'reparo');
+  fs.mkdirSync(dir, {recursive: true});
+  const {strips} = await videoStrips(videoPath, dir, 'reprovado');
+  const falas = (project.script?.dialogue || []).map((line) => line.text).filter(Boolean);
+  const prompt = `Você é o diretor criativo deste estúdio. Seu filme foi REPROVADO na crítica técnica/visual.
+Assista às grades de quadros do filme reprovado e produza um plano REPARADO que endereça CADA correção prioritária — sem perder o que já estava forte.
+
+CRÍTICA RECEBIDA:
+${JSON.stringify({nota: critique?.nota_0_a_10, veredito: critique?.veredito, problemas: critique?.problemas, correcoes_prioritarias: critique?.correcoes_prioritarias, por_cena: critique?.por_cena}, null, 2)}
+
+PONTOS FORTES A PRESERVAR:
+${JSON.stringify(critique?.pontos_fortes || [])}
+
+PLANO ORIGINAL:
+${JSON.stringify({objetivo: plan?.objetivo, tom: plan?.tom, paleta: plan?.paleta, execucao: plan?.execucao, cenas: plan?.cenas}, null, 2)}
+
+Regras do reparo:
+- responda SOMENTE com o JSON do plano completo, no mesmo schema do plano original (analise, objetivo, publico, tom, narracao, paleta, execucao, trilha, cenas, elementos, qualidade);
+- manchetes e cenas devem continuar rastreáveis ao roteiro (${falas.length} falas) — nunca inventar conteúdo de marketing;
+- cada problema da crítica precisa sumir ou ser explicitamente endereçado em "execucao";
+- manter a mesma duração total (${project.durationSeconds || 15}s) e os layouts permitidos (hero-product, macro-detail, sonic-waves, kinetic-type, end-card);
+- não copie o plano original se ele foi reprovado — mude o que precisa mudar.`;
+  const parts = [{type: 'text', text: prompt}];
+  for (const strip of strips) parts.push(imagePart(strip));
+  const result = await openRouterChatJson({parts, model: plannerModel(), maxTokens: 4200, temperature: 0.2});
+  const repaired = normalizePlan(result.data, project, {
+    provider: 'openrouter-repair',
+    model: result.model,
+    cost: result.usage?.cost
+  });
+  repaired.reparoDe = {notaOriginal: critique?.nota_0_a_10 ?? null, vereditoOriginal: String(critique?.veredito || '').slice(0, 240)};
+  fs.writeFileSync(path.join(dir, 'plano-reparado.json'), JSON.stringify(repaired, null, 2));
+  return repaired;
+}
+
+module.exports = {buildCreativePlan, repairCreativePlan, defaultCreativePlan, normalizePlan, createAnalysisProxy, probeMedia, critiqueRenderedVideo, frameStrip, videoStrips};

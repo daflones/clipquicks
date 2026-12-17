@@ -134,6 +134,13 @@ export type Job = {
     por_cena?: Array<{cena?: string; nota?: number; problema?: string; correcao?: string}>;
     veredito?: string;
   };
+  qaLoop?: Array<{
+    tentativa: number;
+    nota: number | null;
+    aprovado: boolean;
+    veredito?: string;
+    render?: string;
+  }>;
 };
 
 export type Health = {
