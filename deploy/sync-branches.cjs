@@ -53,11 +53,12 @@ function main() {
       fs.rmSync(path.join(tmp, entry), {recursive: true, force: true});
     }
     const archive = execFileSync('git', ['archive', '--format=tar', 'main', subdir], {cwd: tmp, maxBuffer: 512 * 1024 * 1024});
-    // Extrai o tar stripando o prefixo do subdir — via tar do sistema (presente no Windows 10+ e no Git Bash)
-    const tarFile = path.join(tmp, '..', `${branch}.tar`);
-    fs.writeFileSync(tarFile, archive);
-    execFileSync('tar', ['-x', '--strip-components=1', '-f', tarFile], {cwd: tmp});
-    fs.rmSync(tarFile, {force: true});
+    // Extrai o tar stripando o prefixo do subdir. Nome relativo dentro do cwd:
+    // caminho absoluto com "C:" é interpretado pelo tar como host remoto.
+    const tarName = `${branch}.tar`;
+    fs.writeFileSync(path.join(tmp, tarName), archive);
+    execFileSync('tar', ['-x', '--strip-components=1', '-f', tarName], {cwd: tmp});
+    fs.rmSync(path.join(tmp, tarName), {force: true});
     writeFiles(tmp, IGNORES[branch]);
     git(['add', '-A'], tmp);
     git(['commit', '--quiet', '-m', `Deploy ${branch}: sincronizado com main\n\nGenerated with [Devin](https://devin.ai)\n\nCo-Authored-By: Devin <158243242+devin-ai-integration[bot]@users.noreply.github.com>`], tmp);
