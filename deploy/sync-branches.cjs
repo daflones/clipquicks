@@ -52,7 +52,6 @@ function main() {
       if (entry === '.git') continue;
       fs.rmSync(path.join(tmp, entry), {recursive: true, force: true});
     }
-    execFileSync('git', ['archive', 'main', subdir], {cwd: tmp, stdio: ['ignore', 'pipe', 'pipe']});
     const archive = execFileSync('git', ['archive', '--format=tar', 'main', subdir], {cwd: tmp, maxBuffer: 512 * 1024 * 1024});
     // Extrai o tar stripando o prefixo do subdir — via tar do sistema (presente no Windows 10+ e no Git Bash)
     const tarFile = path.join(tmp, '..', `${branch}.tar`);
