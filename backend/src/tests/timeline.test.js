@@ -31,22 +31,27 @@ assert.equal(valid.ok, true);
 const plan = normalizePlan({
   paleta: {primaria: 'cor invalida'},
   cenas: [
-    {layout: 'hero-product', headline: 'Textura que se escuta', caption: 'Uma peça curta, ritmada e pronta para vertical.', transition: 'linearBlur'},
-    {layout: 'macro-detail', headline: 'Cada batida vira luz.', transition: 'crossZoom'},
-    {layout: 'sonic-waves', headline: 'Profundidade que se escuta.', transition: 'dreamyZoom'},
-    {layout: 'kinetic-type', headline: 'Aumente o volume.', transition: 'blurSlide'},
-    {layout: 'kinetic-type', headline: 'Final sem layout correto.', transition: 'pushCut'}
+    {layout: 'hero-product', papel: 'gancho', headline: 'Textura que se escuta', caption: 'Uma peça curta, ritmada e pronta para vertical.', transition: 'linearBlur'},
+    {layout: 'macro-detail', papel: 'desejo', headline: 'Cada batida vira luz.', transition: 'crossZoom'},
+    {layout: 'sonic-waves', papel: 'demonstração', headline: 'Profundidade que se escuta.', transition: 'dreamyZoom'},
+    {layout: 'kinetic-type', papel: 'ação', headline: 'Aumente o volume.', transition: 'pushCut'}
   ]
 }, {title: 'Pulso'}, {});
-assert.equal(plan.cenas.length, 5);
+// quantidade de cenas é dinâmica — 4 cenas passam sem enchimento forçado para 5
+assert.equal(plan.cenas.length, 4);
 // headline forte do diretor passa intacta — nunca reescrita por conteúdo hardcoded
 assert.equal(plan.cenas[0].headline, 'Textura que se escuta');
 assert.equal(plan.cenas[0].transition, 'linearBlur');
 // caption meta-referencial ("peça curta... vertical") é descartada
 assert.equal(/peça curta/i.test(plan.cenas[0].caption), false);
 assert.ok(Array.isArray(plan.execucao));
-assert.equal(plan.cenas[4].layout, 'end-card');
+// última cena com papel de ação vira end-card; as demais respeitam o diretor
+assert.equal(plan.cenas[3].layout, 'end-card');
+assert.equal(plan.cenas[1].layout, 'macro-detail');
 assert.equal(plan.paleta.primaria, '#76E4BD');
+// menos de 3 cenas: completa até o mínimo estrutural
+const sparse = normalizePlan({cenas: [{layout: 'kinetic-type', headline: 'Uma cena só.', papel: 'gancho'}]}, {title: 'Pulso'}, {});
+assert.equal(sparse.cenas.length, 3);
 assert.deepEqual(extractJson('```json\n{"ok":true}\n```'), {ok: true});
 
 console.log('Testes de interpretação, plano criativo e validação passaram.');

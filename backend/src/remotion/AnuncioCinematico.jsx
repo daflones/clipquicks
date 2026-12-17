@@ -62,6 +62,7 @@ function LightSweep({frame, color = '#8ff8ff', delay = 0, duration = 46, intensi
 }
 
 function Kicker({children, palette}) {
+  if (!children) return null;
   return (
     <div style={{
       color: palette.primaria,
@@ -71,6 +72,82 @@ function Kicker({children, palette}) {
       textTransform: 'uppercase',
       fontFamily: 'Instrument, sans-serif'
     }}>{children}</div>
+  );
+}
+
+// Fundo procedural aurora — não depende de nenhuma imagem. É o tratamento
+// honesto quando o usuário não enviou asset de produto: o vídeo nasce de
+// tipografia + luz + movimento em código, nunca de uma foto de demo.
+function ProceduralBackdrop({frame, palette, intensity = 1, driftScale = 1}) {
+  const driftA = Math.sin(frame * 0.021 * driftScale) * 70;
+  const driftB = Math.cos(frame * 0.017 * driftScale) * 60;
+  const driftC = Math.sin(frame * 0.013 * driftScale + 2.1) * 80;
+  return (
+    <AbsoluteFill style={{background: palette.fundo, overflow: 'hidden'}}>
+      <div style={{
+        position: 'absolute', inset: 0,
+        background: 'linear-gradient(180deg,#07090f 0%,#0a0d17 52%,#06070c 100%)'
+      }} />
+      <div style={{
+        position: 'absolute', width: 620, height: 620, borderRadius: '50%',
+        left: -140 + driftA, top: -120 + driftB * 0.6,
+        background: `radial-gradient(circle,${palette.primaria}${Math.round(30 * intensity).toString(16).padStart(2, '0')},transparent 65%)`,
+        filter: 'blur(40px)'
+      }} />
+      <div style={{
+        position: 'absolute', width: 560, height: 560, borderRadius: '50%',
+        right: -160 + driftB, top: 260 + driftC * 0.5,
+        background: `radial-gradient(circle,${palette.destaque}${Math.round(36 * intensity).toString(16).padStart(2, '0')},transparent 65%)`,
+        filter: 'blur(46px)'
+      }} />
+      <div style={{
+        position: 'absolute', width: 520, height: 520, borderRadius: '50%',
+        left: 40 + driftC, bottom: -180 + driftA * 0.4,
+        background: `radial-gradient(circle,${palette.secundaria}${Math.round(30 * intensity).toString(16).padStart(2, '0')},transparent 65%)`,
+        filter: 'blur(44px)'
+      }} />
+    </AbsoluteFill>
+  );
+}
+
+// Cena tipográfica pura: manchete com revelação, onda de áudio e fundo aurora.
+// Usada quando não há imagem de produto — motion real gerado em código.
+function TypographicScene({scene, palette, envelope, index}) {
+  const frame = useCurrentFrame();
+  const global = frame + (index || 0) * 97;
+  const isAction = scene.papel === 'acao' || scene.layout === 'end-card';
+  const isHook = scene.papel === 'gancho' || index === 0;
+  const ctaOpacity = interpolate(frame, [18, 30], [0, 1], clamp);
+  const ctaY = interpolate(frame, [18, 34], [16, 0], {...clamp, easing: smooth});
+  return (
+    <AbsoluteFill style={{overflow: 'hidden'}}>
+      <ProceduralBackdrop frame={frame} palette={palette} intensity={isHook ? 1.2 : 1.0} driftScale={isHook ? 1.35 : 1} />
+      {scene.marquee ? (
+        <div style={{position: 'absolute', left: -28, top: 88, color: 'transparent', WebkitTextStroke: `1px ${palette.primaria}4f`, fontFamily: 'Instrument', fontWeight: 760, fontSize: 132, letterSpacing: -8, opacity: 0.55, transform: `translateX(${-frame * 1.45}px)`, whiteSpace: 'nowrap'}}>{scene.marquee}</div>
+      ) : null}
+      <div style={{position: 'absolute', left: 44, right: 44, top: isAction ? 270 : 250, textAlign: isAction ? 'center' : 'left'}}>
+        {scene.subheadline ? <Kicker palette={palette}>{scene.subheadline}</Kicker> : null}
+        <div style={{height: 16}} />
+        <KineticHeadline frame={frame} palette={palette} align={isAction ? 'center' : 'left'} size={isAction ? 54 : 62} maxWidth={460}>{scene.headline}</KineticHeadline>
+      </div>
+      <FineWave frame={frame} offset={global} envelope={envelope} palette={palette} y={620} height={150} opacity={isAction ? 0.5 : 0.85} />
+      {isAction && scene.cta ? (
+        <div style={{
+          position: 'absolute', left: 112, right: 112, bottom: 128,
+          borderRadius: 999, padding: '16px 24px',
+          background: palette.primaria, color: '#07120f',
+          textAlign: 'center', fontFamily: 'Instrument', fontSize: 22, fontWeight: 740,
+          boxShadow: `0 18px 54px ${palette.primaria}36`,
+          opacity: ctaOpacity, transform: `translateY(${ctaY}px)`
+        }}>{scene.cta}</div>
+      ) : null}
+      {scene.caption ? <div style={{position: 'absolute', left: 44, bottom: 92}}><MicroCaption frame={frame} palette={palette}>{scene.caption}</MicroCaption></div> : null}
+      {scene.sideLabel ? (
+        <div style={{position: 'absolute', right: 30, top: 370, writingMode: 'vertical-rl', color: `${palette.destaque}aa`, fontSize: 12, letterSpacing: 3.5, fontWeight: 680}}>{scene.sideLabel}</div>
+      ) : null}
+      <Vignette />
+      <Grain />
+    </AbsoluteFill>
   );
 }
 
@@ -191,7 +268,7 @@ function HeroProductScene({scene, palette, envelope, keyVisual}) {
       <ProductForeground src={keyVisual} frame={frame} width={790} top={285} />
       <LightSweep frame={frame} delay={6} duration={52} color={palette.destaque} intensity={0.48} />
       <div style={{position: 'absolute', left: 38, top: 68, right: 38}}>
-        <Kicker palette={palette}>{scene.subheadline || 'PULSO / SESSÃO 01'}</Kicker>
+        <Kicker palette={palette}>{scene.subheadline}</Kicker>
         <div style={{height: 24}} />
         <KineticHeadline frame={frame} palette={palette}>{scene.headline}</KineticHeadline>
       </div>
@@ -283,28 +360,34 @@ function KineticTypeScene({scene, palette, envelope, keyVisual}) {
   return (
     <AbsoluteFill style={{background: '#05060b', overflow: 'hidden'}}>
       <div style={{position: 'absolute', inset: 0, background: `radial-gradient(circle at 72% 42%,${palette.secundaria}20,transparent 40%),linear-gradient(180deg,#05060b,#090b14 52%,#05060b)`}} />
-      <div style={{position: 'absolute', width: 760, height: 428, left: -110, top: 332, opacity: 0.94}}>
-        {strips.map((strip, slice) => {
-          const move = strip.drift * (22 + level * 58) * Math.sin((frame + slice * 11) * 0.095);
-          return (
-            <div key={slice} style={{
-              position: 'absolute',
-              inset: 0,
-              backgroundImage: `url(${staticFile(keyVisual)})`,
-              backgroundSize: 'cover',
-              clipPath: `inset(${strip.top}% 0 ${strip.bottom}% 0)`,
-              transform: `translateX(${move}px) scale(1.035)`,
-              filter: 'saturate(1.26) contrast(1.12) brightness(.86)'
-            }} />
-          );
-        })}
-      </div>
+      {keyVisual ? (
+        <div style={{position: 'absolute', width: 760, height: 428, left: -110, top: 332, opacity: 0.94}}>
+          {strips.map((strip, slice) => {
+            const move = strip.drift * (22 + level * 58) * Math.sin((frame + slice * 11) * 0.095);
+            return (
+              <div key={slice} style={{
+                position: 'absolute',
+                inset: 0,
+                backgroundImage: `url(${staticFile(keyVisual)})`,
+                backgroundSize: 'cover',
+                clipPath: `inset(${strip.top}% 0 ${strip.bottom}% 0)`,
+                transform: `translateX(${move}px) scale(1.035)`,
+                filter: 'saturate(1.26) contrast(1.12) brightness(.86)'
+              }} />
+            );
+          })}
+        </div>
+      ) : null}
       <AbsoluteFill style={{background: 'linear-gradient(90deg,rgba(5,6,11,.9) 0%,rgba(5,6,11,.22) 48%,rgba(5,6,11,.66) 100%),linear-gradient(180deg,rgba(5,6,11,.34),transparent 42%,rgba(5,6,11,.82))'}} />
-      <div style={{position: 'absolute', left: -28, top: 86, color: 'transparent', WebkitTextStroke: `1px ${palette.primaria}4f`, fontFamily: 'Instrument', fontWeight: 760, fontSize: 132, letterSpacing: -8, opacity: 0.62, transform: `translateX(${-frame * 1.45}px)`, whiteSpace: 'nowrap'}}>PULSO PULSO PULSO</div>
+      {scene.marquee ? (
+        <div style={{position: 'absolute', left: -28, top: 86, color: 'transparent', WebkitTextStroke: `1px ${palette.primaria}4f`, fontFamily: 'Instrument', fontWeight: 760, fontSize: 132, letterSpacing: -8, opacity: 0.62, transform: `translateX(${-frame * 1.45}px)`, whiteSpace: 'nowrap'}}>{scene.marquee}</div>
+      ) : null}
       <div style={{position: 'absolute', left: 38, top: 152, right: 42, transform: `translate(${impact * 4}px,${-impact * 2}px)`}}>
         <KineticHeadline frame={frame} palette={palette} size={68}>{scene.headline}</KineticHeadline>
       </div>
-      <div style={{position: 'absolute', right: 30, top: 370, writingMode: 'vertical-rl', color: `${palette.destaque}aa`, fontSize: 12, letterSpacing: 3.5, fontWeight: 680}}>SESSÃO ELETRÔNICA / 15S</div>
+      {scene.sideLabel ? (
+        <div style={{position: 'absolute', right: 30, top: 370, writingMode: 'vertical-rl', color: `${palette.destaque}aa`, fontSize: 12, letterSpacing: 3.5, fontWeight: 680}}>{scene.sideLabel}</div>
+      ) : null}
       <FineWave frame={frame} offset={sceneOffsets[3]} envelope={envelope} palette={palette} y={690} height={132} opacity={0.76} />
       {scene.caption && <div style={{position: 'absolute', left: 38, bottom: 78}}><MicroCaption frame={frame} palette={palette}>{scene.caption}</MicroCaption></div>}
       <Vignette />
@@ -320,29 +403,33 @@ function EndCardScene({scene, palette, keyVisual}) {
   return (
     <AbsoluteFill style={{background: palette.fundo, overflow: 'hidden'}}>
       <div style={{position: 'absolute', inset: 0, background: `radial-gradient(circle at 50% 31%,${palette.destaque}${Math.round(glow * 255).toString(16).padStart(2, '0')} 0%,transparent 42%),linear-gradient(180deg,#0a0d16,#05060a)`}} />
-      <div style={{position: 'absolute', width: 560, height: 315, left: -10, top: 138, transform: `scale(${breathe})`, borderRadius: 23, overflow: 'hidden', border: '1px solid rgba(255,255,255,.08)', filter: 'saturate(1.15) contrast(1.06) drop-shadow(0 38px 70px rgba(0,0,0,.55))'}}>
-        <Img src={staticFile(keyVisual)} style={{width: '100%', height: '100%', objectFit: 'cover'}} />
-      </div>
-      <div style={{position: 'absolute', left: 48, right: 48, top: 526, textAlign: 'center'}}>
-        <Kicker palette={palette}>{scene.subheadline || 'SESSÃO 01'}</Kicker>
+      {keyVisual ? (
+        <div style={{position: 'absolute', width: 560, height: 315, left: -10, top: 138, transform: `scale(${breathe})`, borderRadius: 23, overflow: 'hidden', border: '1px solid rgba(255,255,255,.08)', filter: 'saturate(1.15) contrast(1.06) drop-shadow(0 38px 70px rgba(0,0,0,.55))'}}>
+          <Img src={staticFile(keyVisual)} style={{width: '100%', height: '100%', objectFit: 'cover'}} />
+        </div>
+      ) : null}
+      <div style={{position: 'absolute', left: 48, right: 48, top: keyVisual ? 526 : 300, textAlign: 'center'}}>
+        <Kicker palette={palette}>{scene.subheadline}</Kicker>
         <div style={{height: 18}} />
         <KineticHeadline frame={frame} palette={palette} align="center" size={54} maxWidth={450}>{scene.headline}</KineticHeadline>
       </div>
-      <div style={{
-        position: 'absolute',
-        left: 102,
-        right: 102,
-        bottom: 112,
-        borderRadius: 999,
-        padding: '17px 24px',
-        background: palette.primaria,
-        color: '#07120f',
-        textAlign: 'center',
-        fontFamily: 'Instrument',
-        fontSize: 23,
-        fontWeight: 740,
-        boxShadow: `0 18px 54px ${palette.primaria}36`
-      }}>Ouça agora</div>
+      {scene.cta ? (
+        <div style={{
+          position: 'absolute',
+          left: 102,
+          right: 102,
+          bottom: 112,
+          borderRadius: 999,
+          padding: '17px 24px',
+          background: palette.primaria,
+          color: '#07120f',
+          textAlign: 'center',
+          fontFamily: 'Instrument',
+          fontSize: 23,
+          fontWeight: 740,
+          boxShadow: `0 18px 54px ${palette.primaria}36`
+        }}>{scene.cta}</div>
+      ) : null}
       <Vignette />
       <Grain />
     </AbsoluteFill>
@@ -350,6 +437,9 @@ function EndCardScene({scene, palette, keyVisual}) {
 }
 
 function SceneSwitch({scene, index, palette, envelope, keyVisual, treatment}) {
+  // Sem imagem de produto enviada pelo usuário, layouts de produto seriam um
+  // palco vazio: o render usa a cena tipográfica procedural (motion em código).
+  if (!keyVisual) return <TypographicScene scene={scene} palette={palette} envelope={envelope} index={index} />;
   if (scene.layout === 'macro-detail') return <MacroDetailScene scene={scene} palette={palette} envelope={envelope} keyVisual={keyVisual} />;
   if (scene.layout === 'sonic-waves') return <SonicWavesScene scene={scene} palette={palette} envelope={envelope} keyVisual={keyVisual} treatment={treatment} />;
   if (scene.layout === 'kinetic-type') return <KineticTypeScene scene={scene} palette={palette} envelope={envelope} keyVisual={keyVisual} />;
@@ -422,26 +512,101 @@ function duckAmountAt(segments, time, ramp = 0.35) {
   return Math.min(1, amount);
 }
 
+// Constrói a lista canônica de cenas: o plano criativo manda quando existe
+// (qualquer quantidade de cenas), o roteiro supre lacunas, e NADA aqui inventa
+// conteúdo de marketing — todo texto é rastreável ao roteiro/plano/título.
+function buildSceneList(props, plan) {
+  const scriptLines = Array.isArray(props.scriptLines) ? props.scriptLines : [];
+  const cta = String(props.cta || '').trim();
+  const title = String(props.title || '').trim();
+  const marquee = title ? `${title.toUpperCase()} `.repeat(4).trim() : '';
+  const sideLabel = props.durationSeconds ? `${Math.round(props.durationSeconds)}S / VERTICAL` : '';
+
+  const planScenes = Array.isArray(plan.cenas) ? plan.cenas.filter((scene) => scene && typeof scene === 'object') : [];
+  if (planScenes.length) {
+    return planScenes.map((scene, index) => {
+      const line = scriptLines[Math.min(index, Math.max(0, scriptLines.length - 1))];
+      const isLast = index === planScenes.length - 1;
+      return {
+        ...scene,
+        headline: String(scene.headline || line?.text || '').trim(),
+        caption: String(scene.caption || '').trim(),
+        cta: isLast ? (scene.cta || cta) : (scene.cta || ''),
+        marquee: scene.layout === 'kinetic-type' ? marquee : '',
+        sideLabel,
+        transition: scene.transition || 'linearBlur'
+      };
+    });
+  }
+
+  // Sem plano: deriva as cenas do próprio roteiro — gancho, falas e ação.
+  if (scriptLines.length) {
+    const derived = scriptLines.slice(0, 4).map((line, index) => ({
+      id: `linha-${index + 1}`,
+      papel: index === 0 ? 'gancho' : 'desenvolvimento',
+      layout: 'kinetic-type',
+      headline: line.text,
+      caption: '',
+      cta: '',
+      marquee: index === 0 ? marquee : '',
+      sideLabel,
+      transition: ['linearBlur', 'crossZoom', 'blurSlide', 'dreamyZoom'][index % 4]
+    }));
+    if (cta) {
+      derived.push({id: 'cta', papel: 'acao', layout: 'end-card', headline: cta, caption: '', cta, marquee: '', sideLabel, transition: 'pushCut'});
+    }
+    return derived;
+  }
+
+  // Último recurso honesto: o título do projeto, sem marketing inventado.
+  return [{
+    id: 'titulo', papel: 'gancho', layout: 'kinetic-type',
+    headline: title || 'Sem conteúdo', caption: '', cta: '', marquee, sideLabel, transition: 'linearBlur'
+  }];
+}
+
+// Distribui os frames totais entre N cenas com transições de 10 frames.
+// Quando o plano traz inicio/fim em segundos (ancorados na narração), as
+// proporções dele mandam; senão, distribuição uniforme. A soma (com overlaps)
+// fecha exatamente no total, em inteiros.
+function sceneDurations(totalFrames, count, scenes = [], durationSeconds = 15, transitionFrames = 10) {
+  const transitions = Math.max(0, count - 1) * transitionFrames;
+  const usable = totalFrames + transitions;
+  const timed = scenes.every((scene) => Number.isFinite(scene?.inicio) && Number.isFinite(scene?.fim) && scene.fim > scene.inicio);
+  let durations;
+  if (timed && count > 1) {
+    const total = durationSeconds || scenes[count - 1].fim || 15;
+    durations = scenes.map((scene) => Math.max(24, Math.round(((scene.fim - scene.inicio) / total) * usable)));
+  } else {
+    durations = Array.from({length: count}, () => Math.floor(usable / count));
+  }
+  let sum = durations.reduce((acc, d) => acc + d, 0) - transitions;
+  let i = 0;
+  while (sum > totalFrames && durations.some((d) => d > 24)) {
+    const idx = durations.indexOf(Math.max(...durations));
+    if (durations[idx] <= 24) break;
+    durations[idx] -= 1; sum -= 1; i += 1;
+    if (i > 4000) break;
+  }
+  while (sum < totalFrames) { durations[i % count] += 1; sum += 1; i += 1; if (i > 4000) break; }
+  return durations;
+}
+
 export function AnuncioCinematico() {
   const props = getInputProps();
   const plan = props.creativePlan || {};
   const palette = {...defaultPalette, ...(plan.paleta || {})};
-  const scenes = Array.isArray(plan.cenas) && plan.cenas.length >= 5 ? plan.cenas.slice(0, 5) : [];
-  const keyVisual = props.keyVisual || 'art/headphones-neon.webp';
-  const narration = props.narration || 'generated/pulso-narracao.mp3';
-  const voiceEnabled = props.voiceEnabled !== false;
+  const keyVisual = props.keyVisual || null;
+  const narration = props.narration || null;
+  const voiceEnabled = props.voiceEnabled !== false && Boolean(narration);
   const segments = props.voiceSegments || [];
   const envelope = props.audioEnvelope || [];
   const music = props.music || 'music/pulso.wav';
   const sfx = props.sfx || null;
   const musicDipFinal = Boolean(props.musicDipFinal);
-  const safeScenes = scenes.length === 5 ? scenes : [
-    {layout: 'hero-product', headline: 'O som tem textura.', subheadline: 'PULSO / SESSÃO 01', caption: 'Uma sessão eletrônica original.', transition: 'linearBlur'},
-    {layout: 'macro-detail', headline: 'Cada batida vira luz.', caption: '', transition: 'crossZoom'},
-    {layout: 'sonic-waves', headline: 'Profundidade que se escuta.', caption: '', transition: 'dreamyZoom'},
-    {layout: 'kinetic-type', headline: 'Aumente o volume.', caption: '', transition: 'blurSlide'},
-    {layout: 'end-card', headline: 'Pulso. Ouça agora.', subheadline: 'Sessão 01', transition: 'pushCut'}
-  ];
+  const totalFrames = Math.max(90, Math.round(Number(props.durationSeconds || 15) * 30));
+  const safeScenes = buildSceneList(props, plan);
+  const durations = sceneDurations(totalFrames, safeScenes.length, safeScenes, Number(props.durationSeconds || 15));
 
   return (
     <AbsoluteFill style={{background: palette.fundo, color: palette.texto, fontFamily: 'Instrument, sans-serif', overflow: 'hidden'}}>
@@ -463,7 +628,7 @@ export function AnuncioCinematico() {
       <TransitionSeries>
         {safeScenes.map((scene, index) => (
           <React.Fragment key={scene.id || index}>
-            <TransitionSeries.Sequence name={scene.papel || `cena-${index + 1}`} durationInFrames={98}>
+            <TransitionSeries.Sequence name={scene.papel || `cena-${index + 1}`} durationInFrames={durations[index]}>
               <SceneSwitch scene={scene} index={index} palette={palette} envelope={envelope} keyVisual={keyVisual} treatment={props.heroTreatment} />
             </TransitionSeries.Sequence>
             {index < safeScenes.length - 1 && (

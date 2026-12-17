@@ -17,6 +17,7 @@ const {
   recoverInterruptedJobs,
   setActiveRevision,
   setVoiceoverPath,
+  touchContent,
   updateProject
 } = require('./store');
 const {interpretarMensagem} = require('./interpret');
@@ -142,12 +143,29 @@ app.post('/api/projects', asyncRoute(async (req, res) => {
 app.post('/api/projects/:id/script', asyncRoute(async (req, res) => {
   const project = projectOr404(req, res);
   if (!project) return;
-  if (req.body?.briefing) updateProject(project.id, {briefing: String(req.body.briefing).slice(0, 8000)});
+  if (req.body?.briefing) {
+    const novoBriefing = String(req.body.briefing).slice(0, 8000);
+    if (novoBriefing !== String(project.briefing || '')) {
+      updateProject(project.id, {briefing: novoBriefing});
+      touchContent(project.id, 'briefing-editado');
+    }
+  }
   const current = getProject(project.id);
+  const anterior = current.script;
   const script = await generateScript(current);
   const workflow = advanceWorkflow(current.workflow || createWorkflow(current), 'voice-cast', {status: 'complete', eventType: 'script-regenerated'});
   updateProject(project.id, {script, workflow});
-  addMessage(project.id, 'editor', `Roteiro atualizado: ${script.dialogue.length} falas distribuídas em ${script.scenes.length} cenas.`, {kind: 'script-generated'});
+  const entry = touchContent(project.id, 'roteiro-regenerado', {
+    falasAntes: anterior?.dialogue?.length ?? null,
+    falasDepois: script.dialogue.length,
+    cenasAntes: anterior?.scenes?.length ?? null,
+    cenasDepois: script.scenes.length
+  });
+  // Mensagem com delta explícito — o histórico nunca deve parecer deriva espontânea.
+  const delta = anterior
+    ? ` (antes: ${anterior.dialogue?.length || 0} falas em ${anterior.scenes?.length || 0} cenas — versão ${entry.contentVersion} do conteúdo; prévias anteriores ficam desatualizadas)`
+    : '';
+  addMessage(project.id, 'editor', `Roteiro reescrito a pedido: agora ${script.dialogue.length} falas em ${script.scenes.length} cenas${delta}.`, {kind: 'script-generated'});
   res.json({project: getProject(project.id), script});
 }));
 
@@ -232,12 +250,23 @@ app.post('/api/projects/:id/messages', asyncRoute(async (req, res) => {
       }
       throw error;
     }
-    addMessage(project.id, 'editor', interpretation.reply, {
-      kind: interpretation.kind,
-      revisionId: revision.id,
-      jobId: job.id,
-      operations: interpretation.proposal?.operations || []
-    });
+    // Idempotência visível: quando já existe job ativo para o projeto, o chat
+    // vincula o usuário ao job em curso em vez de fingir que uma nova produção
+    // começou (bug: dois renders e mensagem "gerando" duplicada — audit BUG C).
+    if (job.jaEmAndamento) {
+      addMessage(project.id, 'editor', `Já existe um render em andamento para este projeto — estou acompanhando o mesmo job (${job.progress}%). Quando terminar, a prévia aparece no player.`, {
+        kind: 'render-attached',
+        revisionId: revision.id,
+        jobId: job.id
+      });
+    } else {
+      addMessage(project.id, 'editor', interpretation.reply, {
+        kind: interpretation.kind,
+        revisionId: revision.id,
+        jobId: job.id,
+        operations: interpretation.proposal?.operations || []
+      });
+    }
   } else {
     addMessage(project.id, 'editor', interpretation.reply, {kind: interpretation.kind});
   }
@@ -311,6 +340,7 @@ app.post('/api/projects/:id/narration', upload.single('audio'), asyncRoute(async
   fs.copyFileSync(req.file.path, target);
   fs.unlink(req.file.path, () => {});
   setVoiceoverPath(project.id, target, {source: 'upload', provider: 'customer-voice', originalName: req.file.originalname});
+    touchContent(project.id, 'narracao-enviada');
   let transcript = null;
   let analysis = null;
   let warning = null;
@@ -413,6 +443,7 @@ app.post('/api/projects/:id/narration/generate', asyncRoute(async (req, res) => 
       const palavras = JSON.parse(fs.readFileSync(palavrasFile, 'utf8'));
       const wordTiming = savePalavras(project, palavras);
       setVoiceoverPath(project.id, master, {source: 'ai', provider: 'elevenlabs-with-timestamps', characters: characters.map(({id, name, voiceId}) => ({id, name, voiceId})), ...wordTiming});
+    touchContent(project.id, 'narracao-gerada', {provider: 'elevenlabs-with-timestamps'});
       const latest = getProject(project.id);
       const workflow = advanceWorkflow(latest.workflow || createWorkflow(latest), 'timing', {status: 'complete', eventType: 'ai-narration-generated', detail: `${palavras.word_count} palavras medidas`});
       updateProject(project.id, {workflow, script: {...project.script, characters}, narration: {...latest.narration, ...wordTiming}});
@@ -426,6 +457,7 @@ app.post('/api/projects/:id/narration/generate', asyncRoute(async (req, res) => 
 
   const result = await synthesizeDialogue({lines: project.script.dialogue, characters, outDir, baseName: `narracao-${Date.now()}`});
   setVoiceoverPath(project.id, result.file, {source: 'ai', provider: result.provider, characters: characters.map(({id, name, voiceId}) => ({id, name, voiceId}))});
+    touchContent(project.id, 'narracao-gerada', {provider: result.provider});
   const latest = getProject(project.id);
   const workflow = advanceWorkflow(latest.workflow || createWorkflow(latest), 'timing', {status: 'in-progress', eventType: 'ai-narration-generated'});
   updateProject(project.id, {workflow, script: {...project.script, characters}});

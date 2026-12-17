@@ -31,3 +31,6 @@ __pycache__/
 Thumbs.db
 nul
 *.log
+
+# blueprint interno (spec estrategica — nao publicar)
+docs/blueprint/

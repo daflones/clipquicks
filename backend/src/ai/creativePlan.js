@@ -75,21 +75,41 @@ function defaultCreativePlan(project, reason = 'fallback-local') {
   const title = project?.title || 'o projeto';
   const briefing = String(project?.briefing || '').trim();
   const tema = briefing ? briefing.replace(/^criar\s+/i, '').slice(0, 90) : title;
-  const narration = (project?.script?.dialogue || []).map((line) => line.text).join(' ').slice(0, 300);
+  const dialogue = (project?.script?.dialogue || []).map((line) => line.text).filter(Boolean);
+  const narration = dialogue.join(' ').slice(0, 300);
+  const duration = Number(project?.durationSeconds || 15);
+  const cta = String(project?.script?.cta || '').trim();
+
+  // Estrutura derivada do roteiro real: uma cena por fala (até 5) + cena de ação
+  // quando há CTA. Headlines vazias — a composição as supre com as falas canônicas.
+  const papeis = ['gancho', 'desejo', 'demonstração', 'energia', 'energia'];
+  const transitions = ['linearBlur', 'crossZoom', 'dreamyZoom', 'blurSlide', 'filmBurn'];
+  const lineScenes = dialogue.slice(0, 5).map((lineText, index) => ({
+    id: `fala-${index + 1}`,
+    papel: papeis[index] || 'energia',
+    inicio: Math.round((duration / Math.max(dialogue.length, 1)) * index * 10) / 10,
+    fim: Math.round((duration / Math.max(dialogue.length, 1)) * (index + 1) * 10) / 10,
+    layout: index === 0 ? 'kinetic-type' : ['hero-product', 'macro-detail', 'sonic-waves', 'kinetic-type'][index % 4],
+    headline: '', subheadline: '', caption: '',
+    visualFocus: `cena a serviço da fala: "${String(lineText).slice(0, 80)}"`,
+    camera: 'movimento contínuo motivado pela fala',
+    transition: transitions[index % transitions.length]
+  }));
+  if (!lineScenes.length) {
+    lineScenes.push({id: 'abertura', papel: 'gancho', inicio: 0, fim: duration, layout: 'kinetic-type', headline: '', subheadline: '', caption: '', visualFocus: `tema: ${tema}`, camera: 'push-in lento', transition: 'linearBlur'});
+  }
+  if (cta) {
+    lineScenes.push({id: 'cta', papel: 'ação', inicio: Math.max(0, duration - 3), fim: duration, layout: 'end-card', headline: '', subheadline: '', caption: '', visualFocus: 'end card limpo com a próxima ação', camera: 'estático com respiração luminosa', transition: 'pushCut'});
+  }
+
   return {
     provider: reason,
-    objetivo: `Realizar "${tema}" em um vídeo vertical de 15 segundos, com coesão entre fala, imagem e ritmo.`,
+    objetivo: `Realizar "${tema}" em um vídeo vertical de ${duration} segundos, com coesão entre fala, imagem e ritmo.`,
     publico: 'público de redes sociais verticais que decide nos primeiros dois segundos',
     tom: 'cinematográfico, preciso e coerente com o briefing',
     narracao: narration,
     paleta: {fundo: '#090b12', texto: '#f4f0e7', primaria: '#76E4BD', secundaria: '#f05ea8', destaque: '#48e6ff'},
-    cenas: [
-      {id: 'abertura', papel: 'gancho', inicio: 0, fim: 3, layout: 'hero-product', headline: '', subheadline: '', caption: '', visualFocus: `abertura forte ligada ao tema: ${tema}`, camera: 'push-in lento com revelação por luz', transition: 'linearBlur'},
-      {id: 'detalhe', papel: 'desejo', inicio: 3, fim: 6, layout: 'macro-detail', headline: '', subheadline: '', caption: '', visualFocus: 'detalhe macro do elemento central do tema', camera: 'travelling lateral com paralaxe', transition: 'crossZoom'},
-      {id: 'imersao', papel: 'demonstração', inicio: 6, fim: 9, layout: 'sonic-waves', headline: '', subheadline: '', caption: '', visualFocus: 'demonstração central guiada pela fala', camera: 'órbita sutil sincronizada ao ritmo', transition: 'dreamyZoom'},
-      {id: 'ritmo', papel: 'energia', inicio: 9, fim: 12, layout: 'kinetic-type', headline: '', subheadline: '', caption: '', visualFocus: 'tipografia cinética e cortes de luz', camera: 'impacto rítmico com micro shakes controlados', transition: 'blurSlide'},
-      {id: 'cta', papel: 'ação', inicio: 12, fim: 15, layout: 'end-card', headline: '', subheadline: '', caption: '', visualFocus: 'end card limpo com a próxima ação', camera: 'estático com respiração luminosa', transition: 'pushCut'}
-    ],
+    cenas: lineScenes,
     elementos: ['elemento visual central do briefing', 'tipografia editorial', 'luz volumétrica', 'grão fino', 'transições com motion blur'],
     qualidade: ['sem marcas de revisão visíveis', 'CTA limpo', 'área segura vertical', 'narração sincronizada']
   };
@@ -106,14 +126,16 @@ function color(value, fallback) {
 function normalizePlan(candidate, project, meta = {}) {
   const fallback = defaultCreativePlan(project, meta.provider || 'fallback-local');
   const source = candidate && typeof candidate === 'object' ? candidate : {};
-  const scenes = asArray(source.cenas).slice(0, 5).map((scene, index) => {
-    const base = fallback.cenas[index] || fallback.cenas[fallback.cenas.length - 1];
+  const duration = Number(project?.durationSeconds || 15);
+  // Cenas dinâmicas: 3 a 7, derivadas do roteiro — nunca um número fixo.
+  const scenes = asArray(source.cenas).slice(0, 7).map((scene, index) => {
+    const base = fallback.cenas[Math.min(index, fallback.cenas.length - 1)];
     return {
-      id: text(scene?.id, base.id, 40),
+      id: text(scene?.id, `cena-${index + 1}`, 40),
       papel: text(scene?.papel, base.papel, 60),
-      inicio: number(scene?.inicio, base.inicio, 0, 15),
-      fim: number(scene?.fim, base.fim, 0, 15),
-      layout: allowedLayouts.has(scene?.layout) ? scene.layout : base.layout,
+      inicio: number(scene?.inicio, 0, 0, duration),
+      fim: number(scene?.fim, duration, 0, duration + 1),
+      layout: allowedLayouts.has(scene?.layout) ? scene.layout : 'kinetic-type',
       headline: text(scene?.headline, base.headline, 74),
       subheadline: text(scene?.subheadline, base.subheadline, 58),
       caption: text(scene?.caption, base.caption, 130),
@@ -126,16 +148,17 @@ function normalizePlan(candidate, project, meta = {}) {
       deixa: text(scene?.deixa, '', 60)
     };
   });
-  while (scenes.length < 5) scenes.push(fallback.cenas[scenes.length]);
+  while (scenes.length < 3) {
+    const base = fallback.cenas[Math.min(scenes.length, fallback.cenas.length - 1)];
+    scenes.push({...base, id: `cena-${scenes.length + 1}`});
+  }
   const cleanedScenes = scenes.map((scene, index) => {
-    const base = fallback.cenas[index] || fallback.cenas[0];
-    const weakHeadline = !scene.headline || scene.headline.length < 8 || /^(pulso|sessão|sessao|vídeo|video)$/i.test(scene.headline.replace(/[.!]/g, '').trim());
-    const metaCaption = /peça curta|pronta para vertical|visual responde|processo|render|edição/i.test(scene.caption || '');
+    const isLast = index === scenes.length - 1;
+    const metaCaption = /peça curta|pronta para vertical|visual responde|processo de render|esta edição/i.test(scene.caption || '');
     return {
       ...scene,
-      layout: index === 4 ? 'end-card' : scene.layout,
-      headline: weakHeadline ? base.headline : scene.headline,
-      caption: metaCaption ? base.caption : scene.caption
+      layout: isLast && scene.papel === 'ação' ? 'end-card' : scene.layout,
+      caption: metaCaption ? '' : scene.caption
     };
   });
   return {
@@ -168,17 +191,22 @@ function normalizePlan(candidate, project, meta = {}) {
   };
 }
 
-function plannerPrompt({project, revision, transcript, assetMetadata}) {
+function plannerPrompt({project, revision, transcript, assetMetadata, hasProductImage}) {
+  const falas = (project.script?.dialogue || []).map((line) => line.text).filter(Boolean);
   return `Você é um diretor criativo sênior de anúncios verticais, motion design e edição cinematográfica.
-Analise a grade de quadros do material anexado (cada grade cobre o filme em ordem cronológica, da esquerda para a direita, de cima para baixo), o briefing e a narração. Crie um plano executável para um vídeo vertical de 15 segundos em PT-BR.
+Analise a grade de quadros do material anexado (cada grade cobre o filme em ordem cronológica, da esquerda para a direita, de cima para baixo), o briefing e a narração. Crie um plano executável para um vídeo vertical de ${project.durationSeconds || 15} segundos em PT-BR.
 
 Você é o DIRETOR deste filme — não um assistente que resume. O plano precisa deixar claro, cena a cena: O QUE fazer, COMO fazer e QUAIS elementos usar. Sua cultura de direção (estúdio interno) está no fim deste prompt — honre-a.
 
 O resultado anterior foi reprovado por parecer infantil: barras pixeladas, disco vetorial artificial, textos explicativos demais e ausência de material fotográfico premium. Não repita isso.
 
+${hasProductImage
+    ? 'O usuário ENVIOU imagem do produto/assunto — ela é a protagonista. Direcione cenas hero-product, macro-detail e sonic-waves com ela.'
+    : `ATENÇÃO — NÃO EXISTE nenhuma imagem do produto/assunto enviada pelo usuário. O vídeo será construído com TIPOGRAFIA CINÉTICA + fundos procedurais animados em código (aurora, ondas de áudio, grão, luz). NUNCA finja que existe fotografia de produto: não mencione "macro do produto", "reflexo na superfície", "material fotográfico" nem layouts que dependam de foto. Prefira layout kinetic-type em todas as cenas, com palavras poderosas em vez de imagens — é assim que grandes canais tipográficos (estilo editorial/cult) fazem. A força do filme virá de: manchetes sensoriais, revelação por máscara, ritmo de cortes, paleta e movimento de câmera virtual sobre a própria tipografia.`}
+
 Regras criativas:
 - o roteiro governa a direção: cada cena nasce de uma fala, deixa ou pausa — nunca decorativa;
-- use o material real do usuário como protagonista, com movimento de câmera, profundidade, reflexos, luz volumétrica e composição editorial;
+${hasProductImage ? '- use o material real do usuário como protagonista, com movimento de câmera, profundidade, reflexos, luz volumétrica e composição editorial;' : '- protagonista = tipografia e movimento; trate as palavras como elementos físicos (peso, impacto, respiração);'}
 - texto curto, sofisticado e legível; nada de legendas explicando o processo, o formato, o render ou a edição;
 - headline nunca pode ser apenas o nome da marca ou uma palavra genérica; escreva frases sensoriais de 3 a 7 palavras;
 - cenas com função clara: gancho, desejo, demonstração, energia, ação;
@@ -186,6 +214,8 @@ Regras criativas:
 - ritmo orientado pela música e pelas pausas da narração;
 - não incluir marcas como "VERSÃO A" ou "REVISÃO B" no vídeo final;
 - manter CTA limpo e premium.
+
+Quantidade de cenas: derive do roteiro — normalmente uma cena por bloco de fala (mínimo 3, máximo 7). O roteiro deste projeto tem ${falas.length} falas. Os campos inicio/fim devem seguir o tempo real da narração (use os segmentos/tempos por palavra quando disponíveis) e cobrir de 0 a ${project.durationSeconds || 15} segundos sem buracos.
 
 Responda SOMENTE JSON válido neste formato:
 {
@@ -198,17 +228,15 @@ Responda SOMENTE JSON válido neste formato:
   "execucao":["passo concreto de montagem em ordem — ex.: 'abrir no detalhe macro antes de revelar o todo'"],
   "trilha":{"clima":"tipo de cama sonora", "entrada":"como a música entra", "final":"como fecha sob o CTA"},
   "cenas":[
-    {"id":"abertura","papel":"gancho","inicio":0,"fim":3,"layout":"hero-product","headline":"","subheadline":"","caption":"","visualFocus":"","camera":"","transition":"linearBlur","o_que_fazer":"a ação concreta na tela","como_fazer":"técnica e parâmetros — máscara, easing, quadros, paralaxe","elementos":["elemento visual concreto"],"deixa":"palavra da narração que dispara a cena"},
-    {"id":"detalhe","papel":"desejo","inicio":3,"fim":6,"layout":"macro-detail","headline":"","subheadline":"","caption":"","visualFocus":"","camera":"","transition":"crossZoom","o_que_fazer":"","como_fazer":"","elementos":[],"deixa":""},
-    {"id":"imersao","papel":"demonstração","inicio":6,"fim":9,"layout":"sonic-waves","headline":"","subheadline":"","caption":"","visualFocus":"","camera":"","transition":"dreamyZoom","o_que_fazer":"","como_fazer":"","elementos":[],"deixa":""},
-    {"id":"ritmo","papel":"energia","inicio":9,"fim":12,"layout":"kinetic-type","headline":"","subheadline":"","caption":"","visualFocus":"","camera":"","transition":"blurSlide","o_que_fazer":"","como_fazer":"","elementos":[],"deixa":""},
-    {"id":"cta","papel":"ação","inicio":12,"fim":15,"layout":"end-card","headline":"","subheadline":"","caption":"","visualFocus":"","camera":"","transition":"pushCut","o_que_fazer":"","como_fazer":"","elementos":[],"deixa":""}
+    {"id":"abertura","papel":"gancho","inicio":0,"fim":3,"layout":"kinetic-type","headline":"","subheadline":"","caption":"","visualFocus":"","camera":"","transition":"linearBlur","o_que_fazer":"a ação concreta na tela","como_fazer":"técnica e parâmetros — máscara, easing, quadros, paralaxe","elementos":["elemento visual concreto"],"deixa":"palavra da narração que dispara a cena"},
+    {"id":"...","papel":"desejo/demonstração/energia","inicio":0,"fim":0,"layout":"","headline":"","subheadline":"","caption":"","visualFocus":"","camera":"","transition":"","o_que_fazer":"","como_fazer":"","elementos":[],"deixa":""},
+    {"id":"cta","papel":"ação","inicio":0,"fim":0,"layout":"end-card","headline":"","subheadline":"","caption":"","visualFocus":"","camera":"","transition":"pushCut","o_que_fazer":"","como_fazer":"","elementos":[],"deixa":""}
   ],
   "elementos":["inventário completo de elementos visuais do filme"],
   "qualidade":[]
 }
 
-Layouts permitidos: hero-product, macro-detail, sonic-waves, kinetic-type, end-card.
+Layouts permitidos: hero-product, macro-detail, sonic-waves, kinetic-type, end-card${hasProductImage ? '' : ' (sem imagem enviada, TODOS caem para tratamento tipográfico — escreva as cenas pensando em tipografia)'}.
 Transições permitidas: linearBlur, crossZoom, dreamyZoom, blurSlide, filmBurn, pushCut.
 
 Contexto estruturado:
@@ -302,7 +330,8 @@ async function buildCreativePlan({project, revision, transcript, workDir}) {
       return plan;
     }
 
-    parts.unshift({type: 'text', text: plannerPrompt({project, revision, transcript, assetMetadata})});
+    const hasProductImage = assets.some((asset) => asset.publicPath && /\.(webp|png|jpe?g)$/i.test(asset.publicPath));
+    parts.unshift({type: 'text', text: plannerPrompt({project, revision, transcript, assetMetadata, hasProductImage})});
     const result = await openRouterChatJson({parts, model: plannerModel(), maxTokens: 4200, temperature: 0.24});
     const plan = normalizePlan(result.data, project, {
       provider: 'openrouter',

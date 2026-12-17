@@ -150,8 +150,10 @@ function inheritCreativePlan(project, revision, currentJobId, jobsDir) {
 }
 
 function firstImageAsset(project) {
+  // NUNCA substituir o sujeito do briefing por arte de demo: sem imagem do usuário,
+  // o render vai para tratamento tipográfico/procedural (audit BUG A).
   const asset = (project.assets || []).find((item) => item.publicPath && /\.(webp|png|jpe?g)$/i.test(item.publicPath));
-  return asset?.publicPath || 'art/headphones-neon.webp';
+  return asset?.publicPath || null;
 }
 
 async function processJob(jobId, payload) {
@@ -345,6 +347,11 @@ async function processJob(jobId, payload) {
       music: musicRel,
       sfx: sfxRel,
       keyVisual: firstImageAsset(project),
+      hasProductImage: Boolean(firstImageAsset(project)),
+      scriptLines: (project.script?.dialogue || []).map((line) => ({text: line.text, delivery: line.delivery || ''})).filter((line) => line.text?.trim()),
+      scriptScenes: (project.script?.scenes || []).map((scene) => ({id: scene.id, purpose: scene.purpose, visualDirection: scene.visualDirection || ''})),
+      cta: project.script?.cta || '',
+      durationSeconds: project.durationSeconds || 15,
       styleGuide: project.styleGuide,
       ...(bruto ? {sourceVideo: bruto.publicPath} : {})
     };
@@ -474,6 +481,7 @@ function startPreviewRender(project, revision) {
     projectId: project.id,
     revisionId: revision.id,
     revisionLabel: revision.label,
+    contentVersion: Number(project.contentVersion || 1),
     window: {start: 0, duration: 15, frames: 450, fps: 30}
   });
   const snapshot = JSON.parse(JSON.stringify({project, revision}));

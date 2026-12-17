@@ -39,6 +39,7 @@ function persist() {
 function publicProject(project) {
   return {
     ...project,
+    artifactStatus: artifactStatusFor(project),
     revisions: (project.revisions || []).map((revision) => ({...revision})),
     messages: (project.messages || []).map((message) => ({...message})),
     assets: (project.assets || []).map((asset) => ({...asset}))
@@ -107,6 +108,8 @@ function createProject(input = {}) {
     script: null,
     narration: null,
     references: [],
+    contentVersion: 1,
+    auditTrail: [{at: createdAt, what: 'projeto-criado', contentVersion: 1}],
     destination: 'exportacao-local-ou-pasta-do-projeto'
   };
   state.projects.push(project);
@@ -137,6 +140,40 @@ function updateProject(projectId, patch = {}) {
   project.updatedAt = now();
   persist();
   return publicProject(project);
+}
+
+// Versão monotônica do conteúdo que alimenta o render (roteiro, narração,
+// briefing). Jobs pinam a versão em que foram criados — se a versão atual é
+// maior, a prévia está desatualizada (artifactStatus, spec 06§8).
+const CONTENT_FIELDS = new Set(['script', 'narration', 'briefing']);
+
+function touchContent(projectId, what, details = {}) {
+  const project = getMutableProject(projectId);
+  if (!project) return null;
+  project.contentVersion = Number(project.contentVersion || 1) + 1;
+  const entry = {at: now(), what, contentVersion: project.contentVersion, ...details};
+  project.auditTrail = [...(project.auditTrail || []), entry].slice(-80);
+  persist();
+  return entry;
+}
+
+// Status do artefato de prévia da revisão de conteúdo atual:
+// ausente | gerando | pronto | desatualizado — derivado de jobs reais, nunca de timer.
+function artifactStatusFor(project) {
+  const jobs = state.jobs
+    .filter((job) => job.projectId === project.id)
+    .sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || '')));
+  if (!jobs.length) return {status: 'ausente'};
+  const currentVersion = Number(project.contentVersion || 1);
+  const active = jobs.find((job) => !['concluido', 'falhou', 'interrompido'].includes(job.status));
+  if (active) return {status: 'gerando', jobId: active.id, contentVersion: active.contentVersion || null};
+  const latestDone = jobs.find((job) => job.status === 'concluido');
+  if (!latestDone) return {status: 'ausente'};
+  const pinned = Number(latestDone.contentVersion || 0);
+  if (pinned < currentVersion) {
+    return {status: 'desatualizado', jobId: latestDone.id, contentVersion: pinned, currentVersion};
+  }
+  return {status: 'pronto', jobId: latestDone.id, contentVersion: pinned};
 }
 
 function activeRevision(project) {
@@ -262,6 +299,7 @@ module.exports = {
   addAsset,
   addMessage,
   addRevision,
+  artifactStatusFor,
   createJob,
   createProject,
   getJob,
@@ -271,6 +309,7 @@ module.exports = {
   recoverInterruptedJobs,
   setActiveRevision,
   setVoiceoverPath,
+  touchContent,
   updateJob,
   updateProject
 };
