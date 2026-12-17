@@ -83,7 +83,9 @@ async function cachedBundle({entryPoint, publicDir}) {
     fs.writeFileSync(keyFile, key);
     return cacheDir;
   }
-  const copied = syncPublicInto(publicDir, cacheDir);
+  // Remotion 4 serve staticFile() de <bundle>/public/... — o sync precisa
+  // espelhar o public/ nesse subdiretório, não na raiz do bundle.
+  const copied = syncPublicInto(publicDir, path.join(cacheDir, 'public'));
   if (copied) console.log(`CLIPQUICK_PUBLIC_SYNC ${copied} arquivo(s) novos copiados para o bundle`);
   return cacheDir;
 }
