@@ -28,4 +28,5 @@ ENV NODE_ENV=production \
     CLIPQUICK_AUDIO_PYTHON=python3
 
 EXPOSE 4100
-CMD ["node", "src/server.js"]
+RUN chmod +x docker-entrypoint.sh
+CMD ["./docker-entrypoint.sh"]

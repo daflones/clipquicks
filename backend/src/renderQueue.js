@@ -167,6 +167,7 @@ async function processJob(jobId, payload) {
   try {
     const project = payload.project;
     const revision = payload.revision;
+    const windowSeconds = Number(payload.window?.duration) || 15;
     const generatedDir = path.resolve(__dirname, '..', 'public', 'generated');
     const narrationBase = `${project.id}-narracao`;
     let narrationFile = project.voiceoverPath ? path.resolve(project.voiceoverPath) : null;
@@ -353,7 +354,11 @@ async function processJob(jobId, payload) {
       scriptLines: (project.script?.dialogue || []).map((line) => ({text: line.text, delivery: line.delivery || ''})).filter((line) => line.text?.trim()),
       scriptScenes: (project.script?.scenes || []).map((scene) => ({id: scene.id, purpose: scene.purpose, visualDirection: scene.visualDirection || ''})),
       cta: project.script?.cta || '',
-      durationSeconds: project.durationSeconds || 15,
+      // A composição escala as cenas por este valor — precisa ser a duração da
+      // JANELA renderizada (narração/plano/envelope são todos da janela), não a
+      // duração do projeto: com projeto de 30s e prévia de 15s, as cenas eram
+      // escaladas para 900 frames e só a primeira metade aparecia nos 450.
+      durationSeconds: Number(windowSeconds) || 15,
       styleGuide: project.styleGuide,
       ...(bruto ? {sourceVideo: bruto.publicPath} : {})
     });
@@ -527,6 +532,7 @@ function startPreviewRender(project, revision) {
     window: {start: 0, duration: 15, frames: 450, fps: 30}
   });
   const snapshot = JSON.parse(JSON.stringify({project, revision}));
+  snapshot.window = job.window;
   setImmediate(() => processJob(job.id, snapshot));
   return job;
 }

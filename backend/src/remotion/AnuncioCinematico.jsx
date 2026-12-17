@@ -61,7 +61,7 @@ function LightSweep({frame, color = '#8ff8ff', delay = 0, duration = 46, intensi
   );
 }
 
-function Kicker({children, palette}) {
+function Kicker({children, palette, align = 'left'}) {
   if (!children) return null;
   return (
     <div style={{
@@ -70,7 +70,9 @@ function Kicker({children, palette}) {
       letterSpacing: 3.6,
       fontWeight: 680,
       textTransform: 'uppercase',
-      fontFamily: 'Instrument, sans-serif'
+      fontFamily: 'Instrument, sans-serif',
+      textAlign: align,
+      width: '100%'
     }}>{children}</div>
   );
 }
@@ -78,33 +80,50 @@ function Kicker({children, palette}) {
 // Fundo procedural aurora — não depende de nenhuma imagem. É o tratamento
 // honesto quando o usuário não enviou asset de produto: o vídeo nasce de
 // tipografia + luz + movimento em código, nunca de uma foto de demo.
-function ProceduralBackdrop({frame, palette, intensity = 1, driftScale = 1}) {
+function mixHex(a, b, t) {
+  const pa = parseInt(a.slice(1), 16); const pb = parseInt(b.slice(1), 16);
+  const r = Math.round(((pa >> 16) & 255) * (1 - t) + ((pb >> 16) & 255) * t);
+  const g = Math.round(((pa >> 8) & 255) * (1 - t) + ((pb >> 8) & 255) * t);
+  const bl = Math.round((pa & 255) * (1 - t) + (pb & 255) * t);
+  return `#${((r << 16) | (g << 8) | bl).toString(16).padStart(6, '0')}`;
+}
+
+function ProceduralBackdrop({frame, palette, intensity = 1, driftScale = 1, variant = 0}) {
   const driftA = Math.sin(frame * 0.021 * driftScale) * 70;
   const driftB = Math.cos(frame * 0.017 * driftScale) * 60;
   const driftC = Math.sin(frame * 0.013 * driftScale + 2.1) * 80;
+  // O fundo honra a paleta dirigida — mistura do fundo com um toque da cor
+  // primária em profundidade, em vez de um azul genérico fixo.
+  const fundo = palette.fundo || '#090b12';
+  const topo = mixHex(fundo, palette.primaria || '#76E4BD', 0.10 + variant * 0.02);
+  const meio = mixHex(fundo, palette.secundaria || '#f05ea8', 0.06);
+  const base = mixHex(fundo, '#000000', 0.35);
+  const alpha = (v) => Math.round(v * intensity).toString(16).padStart(2, '0');
+  // A posição dos focos de luz varia por cena — cada cena respira diferente.
+  const swap = variant % 3;
   return (
-    <AbsoluteFill style={{background: palette.fundo, overflow: 'hidden'}}>
+    <AbsoluteFill style={{background: fundo, overflow: 'hidden'}}>
       <div style={{
         position: 'absolute', inset: 0,
-        background: 'linear-gradient(180deg,#07090f 0%,#0a0d17 52%,#06070c 100%)'
+        background: `linear-gradient(180deg,${topo} 0%,${meio} 52%,${base} 100%)`
       }} />
       <div style={{
-        position: 'absolute', width: 620, height: 620, borderRadius: '50%',
-        left: -140 + driftA, top: -120 + driftB * 0.6,
-        background: `radial-gradient(circle,${palette.primaria}${Math.round(30 * intensity).toString(16).padStart(2, '0')},transparent 65%)`,
-        filter: 'blur(40px)'
+        position: 'absolute', width: 660, height: 660, borderRadius: '50%',
+        left: (swap === 1 ? 220 : -140) + driftA, top: -120 + driftB * 0.6,
+        background: `radial-gradient(circle,${palette.primaria}${alpha(74)},transparent 65%)`,
+        filter: 'blur(38px)'
       }} />
       <div style={{
-        position: 'absolute', width: 560, height: 560, borderRadius: '50%',
-        right: -160 + driftB, top: 260 + driftC * 0.5,
-        background: `radial-gradient(circle,${palette.destaque}${Math.round(36 * intensity).toString(16).padStart(2, '0')},transparent 65%)`,
-        filter: 'blur(46px)'
-      }} />
-      <div style={{
-        position: 'absolute', width: 520, height: 520, borderRadius: '50%',
-        left: 40 + driftC, bottom: -180 + driftA * 0.4,
-        background: `radial-gradient(circle,${palette.secundaria}${Math.round(30 * intensity).toString(16).padStart(2, '0')},transparent 65%)`,
+        position: 'absolute', width: 580, height: 580, borderRadius: '50%',
+        right: -160 + driftB, top: (swap === 2 ? 480 : 260) + driftC * 0.5,
+        background: `radial-gradient(circle,${palette.destaque}${alpha(88)},transparent 65%)`,
         filter: 'blur(44px)'
+      }} />
+      <div style={{
+        position: 'absolute', width: 540, height: 540, borderRadius: '50%',
+        left: (swap === 2 ? 260 : 40) + driftC, bottom: -180 + driftA * 0.4,
+        background: `radial-gradient(circle,${palette.secundaria}${alpha(70)},transparent 65%)`,
+        filter: 'blur(42px)'
       }} />
     </AbsoluteFill>
   );
@@ -119,31 +138,38 @@ function TypographicScene({scene, palette, envelope, index}) {
   const isHook = scene.papel === 'gancho' || index === 0;
   const ctaOpacity = interpolate(frame, [18, 30], [0, 1], clamp);
   const ctaY = interpolate(frame, [18, 34], [16, 0], {...clamp, easing: smooth});
+  // Variedade coreografada: cada cena tem geometria própria — alinhamento,
+  // altura do bloco e posição da onda alternam num padrão de 3 tempos.
+  const passo = (index || 0) % 3;
+  const align = isAction ? 'center' : passo === 1 ? 'right' : passo === 2 ? 'center' : 'left';
+  const blocoTop = isAction ? 270 : passo === 1 ? 330 : passo === 2 ? 210 : 250;
+  const ondaY = passo === 1 ? 560 : passo === 2 ? 680 : 620;
+  const ondaOpacity = isAction ? 0.4 : passo === 2 ? 0.55 : 0.8;
   return (
     <AbsoluteFill style={{overflow: 'hidden'}}>
-      <ProceduralBackdrop frame={frame} palette={palette} intensity={isHook ? 1.2 : 1.0} driftScale={isHook ? 1.35 : 1} />
+      <ProceduralBackdrop frame={frame} palette={palette} intensity={isHook ? 1.2 : 1.0} driftScale={isHook ? 1.35 : 1} variant={index || 0} />
       {scene.marquee ? (
-        <div style={{position: 'absolute', left: -28, top: 88, color: 'transparent', WebkitTextStroke: `1px ${palette.primaria}4f`, fontFamily: 'Instrument', fontWeight: 760, fontSize: 132, letterSpacing: -8, opacity: 0.55, transform: `translateX(${-frame * 1.45}px)`, whiteSpace: 'nowrap'}}>{scene.marquee}</div>
+        <div style={{position: 'absolute', left: -28, top: passo === 2 ? 920 : 88, color: 'transparent', WebkitTextStroke: `1px ${palette.primaria}4f`, fontFamily: 'Instrument', fontWeight: 760, fontSize: 132, letterSpacing: -8, opacity: 0.55, transform: `translateX(${(passo === 1 ? 1 : -1) * frame * 1.45}px)`, whiteSpace: 'nowrap'}}>{scene.marquee}</div>
       ) : null}
-      <div style={{position: 'absolute', left: 44, right: 44, top: isAction ? 270 : 250, textAlign: isAction ? 'center' : 'left'}}>
-        {scene.subheadline ? <Kicker palette={palette}>{scene.subheadline}</Kicker> : null}
+      <div style={{position: 'absolute', left: 44, right: 44, top: blocoTop, textAlign: align}}>
+        {scene.subheadline ? <Kicker palette={palette} align={align}>{scene.subheadline}</Kicker> : null}
         <div style={{height: 16}} />
-        <KineticHeadline frame={frame} palette={palette} align={isAction ? 'center' : 'left'} size={isAction ? 54 : 62} maxWidth={460}>{scene.headline}</KineticHeadline>
+        <KineticHeadline frame={frame} palette={palette} align={align} size={isAction ? 54 : 62} maxWidth={align === 'center' ? 520 : 460} center={align === 'center'}>{scene.headline}</KineticHeadline>
       </div>
-      <FineWave frame={frame} offset={global} envelope={envelope} palette={palette} y={620} height={150} opacity={isAction ? 0.5 : 0.85} />
+      <FineWave frame={frame} offset={global} envelope={envelope} palette={palette} y={ondaY} height={150} opacity={ondaOpacity} />
       {isAction && scene.cta ? (
         <div style={{
           position: 'absolute', left: 112, right: 112, bottom: 128,
           borderRadius: 999, padding: '16px 24px',
-          background: palette.primaria, color: '#07120f',
+          background: palette.primaria, color: mixHex(palette.fundo || '#090b12', '#000000', 0.5),
           textAlign: 'center', fontFamily: 'Instrument', fontSize: 22, fontWeight: 740,
           boxShadow: `0 18px 54px ${palette.primaria}36`,
           opacity: ctaOpacity, transform: `translateY(${ctaY}px)`
         }}>{scene.cta}</div>
       ) : null}
-      {scene.caption ? <div style={{position: 'absolute', left: 44, bottom: 92}}><MicroCaption frame={frame} palette={palette}>{scene.caption}</MicroCaption></div> : null}
+      {scene.caption ? <div style={{position: 'absolute', left: align === 'right' ? undefined : 44, right: align === 'right' ? 44 : undefined, bottom: 92}}><MicroCaption frame={frame} palette={palette} align={align}>{scene.caption}</MicroCaption></div> : null}
       {scene.sideLabel ? (
-        <div style={{position: 'absolute', right: 30, top: 370, writingMode: 'vertical-rl', color: `${palette.destaque}aa`, fontSize: 12, letterSpacing: 3.5, fontWeight: 680}}>{scene.sideLabel}</div>
+        <div style={{position: 'absolute', right: passo === 1 ? undefined : 30, left: passo === 1 ? 30 : undefined, top: 370, writingMode: 'vertical-rl', color: `${palette.destaque}aa`, fontSize: 12, letterSpacing: 3.5, fontWeight: 680}}>{scene.sideLabel}</div>
       ) : null}
       <Vignette />
       <Grain />
@@ -151,17 +177,16 @@ function TypographicScene({scene, palette, envelope, index}) {
   );
 }
 
-function KineticHeadline({children, frame, palette, align = 'left', size, maxWidth = 455}) {
-  const length = String(children || '').length;
+function KineticHeadline({children, frame, palette, align = 'left', size, maxWidth = 455, center = false}) {
+  const text = String(children || '');
+  const length = text.length;
   const fontSize = size || (length > 30 ? 48 : length > 22 ? 56 : 64);
-  const y = interpolate(frame, [0, 14], [38, 0], {...clamp, easing: smooth});
-  const opacity = interpolate(frame, [0, 9], [0, 1], clamp);
-  const blur = interpolate(frame, [0, 12], [9, 0], clamp);
+  const words = text.split(/\s+/).filter(Boolean);
+  // Revelação palavra a palavra com máscara — a assinatura cinética do motion
+  // editorial: cada palavra sobe de dentro do seu próprio recorte, escalonada.
+  const stagger = 3.2;
   return (
     <div style={{
-      transform: `translateY(${y}px)`,
-      opacity,
-      filter: `blur(${blur}px)`,
       color: palette.texto,
       fontFamily: 'Instrument, sans-serif',
       fontWeight: 730,
@@ -170,12 +195,31 @@ function KineticHeadline({children, frame, palette, align = 'left', size, maxWid
       letterSpacing: -2.8,
       textAlign: align,
       maxWidth,
+      marginLeft: center ? 'auto' : undefined,
+      marginRight: center ? 'auto' : undefined,
       textShadow: '0 5px 34px rgba(0,0,0,.66)'
-    }}>{children}</div>
+    }}>
+      {words.map((word, i) => {
+        const start = i * stagger;
+        const y = interpolate(frame, [start, start + 13], [1.05, 0], {...clamp, easing: smooth});
+        const opacity = interpolate(frame, [start, start + 7], [0, 1], clamp);
+        const blur = interpolate(frame, [start, start + 10], [7, 0], clamp);
+        return (
+          <span key={i} style={{display: 'inline-block', overflow: 'hidden', verticalAlign: 'bottom', paddingBottom: '0.08em', marginBottom: '-0.08em'}}>
+            <span style={{
+              display: 'inline-block',
+              transform: `translateY(${y * 100}%)`,
+              opacity,
+              filter: `blur(${blur}px)`
+            }}>{word}{i < words.length - 1 ? ' ' : ''}</span>
+          </span>
+        );
+      })}
+    </div>
   );
 }
 
-function MicroCaption({children, frame, palette}) {
+function MicroCaption({children, frame, palette, align = 'left'}) {
   if (!children) return null;
   const opacity = interpolate(frame, [12, 22], [0, 1], clamp);
   return (
@@ -187,9 +231,10 @@ function MicroCaption({children, frame, palette}) {
       lineHeight: 1.24,
       fontWeight: 560,
       maxWidth: 350,
+      textAlign: align,
       textShadow: '0 3px 18px rgba(0,0,0,.72)'
     }}>
-      <div style={{width: 70, height: 2, background: palette.primaria, marginBottom: 10, borderRadius: 3}} />
+      <div style={{width: 70, height: 2, background: palette.primaria, marginBottom: 10, borderRadius: 3, marginLeft: align === 'right' ? 'auto' : 0, marginRight: align === 'right' ? 0 : undefined}} />
       {children}
     </div>
   );
