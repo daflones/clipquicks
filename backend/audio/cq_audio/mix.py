@@ -35,11 +35,20 @@ def voice_timeline(job_dir, film_samples):
     if not src:
         raise FileNotFoundError('sessao/voz_master.wav ausente — produza a narração antes da mix.')
     v = read(src, 1)
-    if len(v) > film_samples:
-        raise ValueError('Narração maior que a duração do filme.')
+    overflow = len(v) - film_samples
+    if overflow > 0:
+        # A narração estourar o filme é falha de planejamento — mas derrubar o
+        # pacote inteiro esconde o problema. Corta com fade curto e registra
+        # aviso explícito no relatório de qualidade.
+        fade = min(int(0.25 * R), len(v) // 4)
+        v = v[:film_samples].copy()
+        if fade > 0 and len(v) > fade:
+            ramp = np.linspace(1.0, 0.0, fade)[:, None]
+            v[-fade:] *= ramp
+        print(f'AVISO: narração excedeu o filme em {overflow / R:.2f}s — cortada com fade de {fade / R:.2f}s.')
     vog = min(DEFAULTS['voice_gain_db'] - 20 * math.log10(max(peak(v), 1e-10)),
               -19 - 20 * math.log10(max(rms(v), 1e-10)))
-    voice = np.pad(v * db(vog), ((0, film_samples - len(v)), (0, 0)))
+    voice = np.pad(v * db(vog), ((0, max(0, film_samples - len(v))), (0, 0)))
     return voice, vog
 
 

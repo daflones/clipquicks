@@ -205,7 +205,9 @@ ${hasProductImage
     : `ATENÇÃO — NÃO EXISTE nenhuma imagem do produto/assunto enviada pelo usuário. O vídeo será construído com TIPOGRAFIA CINÉTICA + fundos procedurais animados em código (aurora, ondas de áudio, grão, luz). NUNCA finja que existe fotografia de produto: não mencione "macro do produto", "reflexo na superfície", "material fotográfico" nem layouts que dependam de foto. Prefira layout kinetic-type em todas as cenas, com palavras poderosas em vez de imagens — é assim que grandes canais tipográficos (estilo editorial/cult) fazem. A força do filme virá de: manchetes sensoriais, revelação por máscara, ritmo de cortes, paleta e movimento de câmera virtual sobre a própria tipografia.`}
 
 Regras criativas:
+- FIDELIDADE AO TEMA é inegociável: manchetes, cenas e elementos falam do ASSUNTO DO BRIEFING (o produto/serviço/marca do usuário). A cultura de direção do estúdio no fim do prompt é referência de ESTILO e RITMO apenas — seus exemplos (música, shows, sessões, beats) NUNCA devem vazar para o conteúdo. Se o briefing é sobre café, nada pode falar de "som", "vibração" ou "batida" — a menos que o briefing fale disso;
 - o roteiro governa a direção: cada cena nasce de uma fala, deixa ou pausa — nunca decorativa;
+- manchetes derivam das falas/benefícios do roteiro — nunca inventar tema paralelo;
 ${hasProductImage ? '- use o material real do usuário como protagonista, com movimento de câmera, profundidade, reflexos, luz volumétrica e composição editorial;' : '- protagonista = tipografia e movimento; trate as palavras como elementos físicos (peso, impacto, respiração);'}
 - texto curto, sofisticado e legível; nada de legendas explicando o processo, o formato, o render ou a edição;
 - headline nunca pode ser apenas o nome da marca ou uma palavra genérica; escreva frases sensoriais de 3 a 7 palavras;
@@ -224,7 +226,7 @@ Responda SOMENTE JSON válido neste formato:
   "publico":"",
   "tom":"",
   "narracao":"roteiro final de voz em PT-BR, no máximo 70 palavras",
-  "paleta":{"fundo":"#090b12","texto":"#f4f0e7","primaria":"#76E4BD","secundaria":"#f05ea8","destaque":"#48e6ff"},
+  "paleta":{"fundo":"#hex do fundo — derive da MARCA/assunto do briefing (café = tons quentes de torra; tech = frios; nunca copie cores de exemplo)","texto":"#hex","primaria":"#hex","secundaria":"#hex","destaque":"#hex"},
   "execucao":["passo concreto de montagem em ordem — ex.: 'abrir no detalhe macro antes de revelar o todo'"],
   "trilha":{"clima":"tipo de cama sonora", "entrada":"como a música entra", "final":"como fecha sob o CTA"},
   "cenas":[
